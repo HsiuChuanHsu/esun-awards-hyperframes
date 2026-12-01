@@ -1,0 +1,74 @@
+<template>
+  <style>
+    @font-face { font-family: "Noto Sans TC"; src: url("assets/fonts/NotoSansTC-VF-subset.woff2") format("woff2"), url("assets/fonts/NotoSansTC-VF.ttf") format("truetype"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; font-family: "Noto Sans TC", sans-serif; color: #fff; overflow: hidden; }
+    .ti-beam { position: absolute; top: -140px; width: 560px; height: 1500px; transform-origin: 50% 0%;
+      background: linear-gradient(180deg, rgba(155,194,254,.30) 0%, rgba(112,216,209,.10) 55%, rgba(112,216,209,0) 85%);
+      clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); filter: blur(6px); mix-blend-mode: screen; }
+    #ti-beam-l { left: 160px; }
+    #ti-beam-r { right: 160px; }
+    #ti-pool { position: absolute; left: 50%; top: 560px; width: 1500px; height: 520px; margin-left: -750px;
+      background: radial-gradient(50% 50% at 50% 50%, rgba(112,216,209,.20), rgba(112,216,209,0) 70%); }
+    #ti-stack { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding-top: 150px; }
+    #ti-crown { width: 132px; height: 96px; }
+    #ti-en { margin-top: 20px; font-size: 28px; font-weight: 700; letter-spacing: .6em; padding-left: .6em; color: #70D8D1; }
+    #ti-name { margin-top: 6px; font-size: 230px; font-weight: 900; line-height: 1.1; letter-spacing: .04em; white-space: nowrap; }
+    #ti-name .c { display: inline-block;
+      background: linear-gradient(180deg, #FFFFFF 0%, #DDF7F5 38%, #70D8D1 72%, #9BC2FE 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 8px 40px rgba(0,161,155,.45)); }
+    #ti-q { margin-top: 10px; font-size: 44px; font-weight: 500; letter-spacing: .08em; color: rgba(255,255,255,.9); }
+    #ti-card { position: relative; margin-top: 58px; width: 1000px; height: 150px; border-radius: 28px; padding: 3px;
+      background: linear-gradient(90deg, #00A19B, #9BC2FE, #426FB1); box-shadow: 0 0 60px rgba(0,161,155,.35); }
+    #ti-card-in { position: relative; width: 100%; height: 100%; border-radius: 25px; background: #071c29; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; gap: 26px; }
+    #ti-card-in .q { font-size: 84px; font-weight: 900; color: rgba(155,194,254,.9); line-height: 1; }
+    #ti-scan { position: absolute; top: 0; bottom: 0; left: 0; width: 280px;
+      background: linear-gradient(90deg, rgba(112,216,209,0), rgba(112,216,209,.35), rgba(112,216,209,0)); }
+    #ti-soon { margin-top: 34px; display: flex; align-items: center; gap: 6px; font-size: 34px; font-weight: 700; letter-spacing: .5em; color: #70D8D1; }
+    #ti-soon .d { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #70D8D1; margin-left: 14px; opacity: .25; }
+  </style>
+  <div id="root" data-composition-id="title" data-width="1920" data-height="1080">
+    <div id="ti-pool"></div>
+    <div id="ti-beam-l" class="ti-beam"></div>
+    <div id="ti-beam-r" class="ti-beam"></div>
+    <div id="ti-stack">
+      <svg id="ti-crown" viewBox="0 0 132 96" aria-hidden="true">
+        <defs><linearGradient id="ti-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A8"/><stop offset=".5" stop-color="#F2C66D"/><stop offset="1" stop-color="#C8913A"/></linearGradient></defs>
+        <path d="M10 30 L38 56 L66 12 L94 56 L122 30 L112 80 L20 80 Z" fill="url(#ti-gold)"/>
+        <rect x="20" y="84" width="92" height="10" rx="4" fill="url(#ti-gold)"/>
+        <circle cx="10" cy="26" r="8" fill="#FFE7A8"/><circle cx="66" cy="9" r="9" fill="#FFE7A8"/><circle cx="122" cy="26" r="8" fill="#FFE7A8"/>
+      </svg>
+      <div id="ti-name"><span class="c">人</span><span class="c">氣</span><span class="c">王</span><span class="c">獎</span></div>
+      <div id="ti-q">誰是今晚最受歡迎的基金經理人？</div>
+      <div id="ti-card"><div id="ti-card-in" data-layout-allow-overflow><span class="q">？</span><span class="q">？</span><span class="q">？</span><div id="ti-scan"></div></div></div>
+      <div id="ti-soon">得主即將揭曉<span class="d"></span><span class="d"></span><span class="d"></span></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // 進場 0–2.5 秒：聚光燈打下，獎名一字一字重擊
+      tl.fromTo("#ti-beam-l", { rotation: 40, opacity: 0 }, { rotation: -14, opacity: 1, duration: 1.2, ease: "power3.out" }, 0);
+      tl.fromTo("#ti-beam-r", { rotation: -40, opacity: 0 }, { rotation: 14, opacity: 1, duration: 1.2, ease: "power3.out" }, 0);
+      tl.fromTo("#ti-pool", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 1.0, ease: "power2.out" }, 0.3);
+      tl.fromTo("#ti-name .c", { opacity: 0, scale: 1.9, filter: "blur(18px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.42, ease: "expo.out", stagger: 0.12 }, 0.45);
+      tl.fromTo("#ti-crown", { opacity: 0, y: -60, rotation: -12 }, { opacity: 1, y: 0, rotation: 0, duration: 0.8, ease: "back.out(2)" }, 0.95);
+      tl.fromTo("#ti-q", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.45, ease: "power2.out" }, 1.25);
+      tl.fromTo("#ti-card", { opacity: 0, scaleX: 0.2 }, { opacity: 1, scaleX: 1, duration: 0.7, ease: "power4.out" }, 1.5);
+      tl.fromTo("#ti-soon", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.out" }, 1.9);
+      // 停留 2.5–6.5 秒（4 秒一圈）：心跳、掃描光、燈光擺動、點點跳動
+      for (let k = 0; k < 4; k++) {
+        const at = 2.5 + k;
+        tl.fromTo("#ti-card", { scale: 1 }, { scale: 1.035, immediateRender: false, duration: 0.12, ease: "power2.out" }, at);
+        tl.to("#ti-card", { scale: 1, duration: 0.38, ease: "power2.in" }, at + 0.12);
+        tl.fromTo("#ti-soon .d", { opacity: 0.25 }, { opacity: 1, immediateRender: false, duration: 0.18, stagger: 0.18, ease: "none" }, at);
+        tl.to("#ti-soon .d", { opacity: 0.25, duration: 0.3, ease: "none" }, at + 0.6);
+      }
+      tl.fromTo("#ti-scan", { x: -300 }, { x: 1020, duration: 2, ease: "power1.inOut", repeat: 1 }, 2.5);
+      tl.fromTo("#ti-beam-l", { rotation: -14 }, { rotation: -4, immediateRender: false, duration: 2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 2.5);
+      tl.fromTo("#ti-beam-r", { rotation: 14 }, { rotation: 4, immediateRender: false, duration: 2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 2.5);
+      window.__timelines["title"] = tl;
+    })();
+  </script>
+</template>

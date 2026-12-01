@@ -1,0 +1,50 @@
+<template>
+  <style>
+    @font-face { font-family: "Noto Sans TC"; src: url("assets/fonts/NotoSansTC-VF-subset.woff2") format("woff2"), url("assets/fonts/NotoSansTC-VF.ttf") format("truetype"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; font-family: "Noto Sans TC", sans-serif; color: #fff; }
+    #op-stack { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    #op-logo { width: 352px; height: 72px; }
+    #op-kicker { margin-top: 44px; font-size: 28px; font-weight: 500; letter-spacing: .42em; color: #70D8D1; padding-left: .42em; }
+    #op-title { position: relative; margin-top: 56px; font-size: 128px; font-weight: 900; line-height: 1.12; letter-spacing: .01em; white-space: nowrap; }
+    #op-title .w { display: inline-block; }
+    #op-title .accent { padding: 0 .04em .16em; margin-bottom: -.16em; background: linear-gradient(90deg, #70D8D1, #9BC2FE); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    #op-shine-wrap { position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+      -webkit-mask-image: linear-gradient(#000, #000); }
+    #op-shine { position: absolute; top: -10%; bottom: -10%; width: 260px; left: 0;
+      background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.55) 50%, rgba(255,255,255,0) 100%);
+      mix-blend-mode: overlay; }
+    #op-rule { margin-top: 30px; width: 760px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, rgba(0,161,155,0), #00A19B 20%, #426FB1 80%, rgba(66,111,177,0)); transform-origin: 50% 50%; }
+    #op-sub { margin-top: 30px; font-size: 40px; font-weight: 500; letter-spacing: .12em; color: rgba(255,255,255,.88); }
+    #op-badge { margin-top: 46px; display: flex; align-items: center; gap: 22px; padding: 16px 40px; border-radius: 999px;
+      background: linear-gradient(90deg, #00A19B, #426FB1); box-shadow: 0 10px 40px rgba(0,161,155,.35); font-size: 38px; font-weight: 700; letter-spacing: .1em; }
+    #op-badge .date { font-weight: 500; font-size: 30px; opacity: .9; letter-spacing: .06em; }
+    #op-badge .sep { width: 2px; height: 30px; background: rgba(255,255,255,.55); }
+  </style>
+  <div id="root" data-composition-id="opening" data-width="1920" data-height="1080">
+    <div id="op-stack">
+      <img id="op-logo" src="assets/img/esun-logo-white.svg" alt="玉山金控" />
+      <div id="op-title">
+        <span class="w">2026</span> <span class="w accent">Agent</span> <span class="w">基金經理人</span>
+        <div id="op-shine-wrap" data-layout-allow-overflow><div id="op-shine"></div></div>
+      </div>
+      <div id="op-rule"></div>
+      <div id="op-sub">打造你的最佳 ETF 投資組合</div>
+      <div id="op-badge"><span>ETF Demo Day 頒獎典禮</span><span class="sep"></span><span class="date">2026.12.19</span></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // 進場 0–3 秒
+      tl.fromTo("#op-logo", { opacity: 0, y: -24, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.9, ease: "expo.out" }, 0.2);
+      tl.fromTo("#op-title .w", { opacity: 0, y: 46, filter: "blur(12px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.8, ease: "power4.out", stagger: 0.12 }, 0.7);
+      tl.fromTo("#op-rule", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.9, ease: "power3.inOut" }, 1.2);
+      tl.fromTo("#op-sub", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.5, ease: "power2.out" }, 1.5);
+      tl.fromTo("#op-badge", { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.7, ease: "back.out(1.6)" }, 1.85);
+      // 停留 3–7 秒（4 秒一圈）：標題掃光一次，其餘靜止
+      tl.fromTo("#op-shine", { x: -300 }, { x: 1500, duration: 1.3, ease: "power2.inOut" }, 3.4);
+      tl.set("#op-shine", { x: -300 }, 6.99);
+      window.__timelines["opening"] = tl;
+    })();
+  </script>
+</template>

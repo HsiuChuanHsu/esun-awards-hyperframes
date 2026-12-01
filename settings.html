@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>資料設定｜頒獎典禮</title>
+  <script src="data.js"></script>
+  <style>
+    @font-face { font-family: "Noto Sans TC"; src: url("assets/fonts/NotoSansTC-VF-subset.woff2") format("woff2"), url("assets/fonts/NotoSansTC-VF.ttf") format("truetype"); font-weight: 100 900; }
+    :root { --bg: #03101a; --panel: #071c29; --line: rgba(112,216,209,.22); --ink: #EAF6F5; --muted: rgba(234,246,245,.62); --teal: #00A19B; --mint: #70D8D1; --gold: #F2C66D; --danger: #ff8a80; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.55 "Noto Sans TC", "PingFang TC", system-ui, sans-serif; }
+    header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 24px;
+      background: rgba(3,16,26,.94); border-bottom: 1px solid var(--line); backdrop-filter: blur(6px); }
+    header h1 { margin: 0 auto 0 0; font-size: 22px; font-weight: 900; letter-spacing: .06em; }
+    header h1 small { margin-left: 10px; font-size: 14px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+    button, .btn { font: inherit; font-weight: 700; padding: 8px 16px; border-radius: 10px; border: 1px solid var(--line); background: #0c2a3a; color: var(--ink); cursor: pointer; text-decoration: none; white-space: nowrap; }
+    button:hover, .btn:hover { border-color: var(--mint); }
+    .primary { background: linear-gradient(90deg, #00A19B, #426FB1); border-color: transparent; }
+    .ghost { background: transparent; }
+    .danger { color: var(--danger); background: transparent; }
+    main { max-width: 1180px; margin: 0 auto; padding: 24px 24px 80px; }
+    section { margin-top: 22px; padding: 20px 22px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); }
+    section h2 { margin: 0 0 4px; font-size: 19px; font-weight: 900; color: var(--mint); letter-spacing: .04em; }
+    .hint { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font-size: 13px; font-weight: 700; color: var(--muted); padding: 6px 6px; border-bottom: 1px solid var(--line); }
+    td { padding: 5px 6px; border-bottom: 1px solid rgba(112,216,209,.08); vertical-align: middle; }
+    td.rk { width: 64px; font-weight: 900; color: var(--gold); white-space: nowrap; }
+    input, select, textarea { width: 100%; font: inherit; color: var(--ink); background: #03141f; border: 1px solid rgba(112,216,209,.25); border-radius: 8px; padding: 7px 10px; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--mint); box-shadow: 0 0 0 3px rgba(112,216,209,.15); }
+    select { width: 110px; }
+    textarea { min-height: 110px; font-size: 14px; font-family: ui-monospace, Menlo, monospace; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px 22px; }
+    label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+    .yi { color: var(--muted); font-size: 13px; white-space: nowrap; width: 110px; }
+    .warn { color: var(--danger); font-size: 14px; margin-top: 8px; }
+    #toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); padding: 12px 22px; border-radius: 12px; background: #0f3a2f; border: 1px solid var(--mint);
+      font-weight: 700; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 10; }
+    #toast.show { opacity: 1; }
+    .status { font-size: 13px; color: var(--muted); }
+    .status b { color: var(--gold); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>資料設定<small>頒獎典禮大螢幕</small></h1>
+    <span class="status" id="status"></span>
+    <button class="primary" id="save">儲存並套用</button>
+    <a class="btn" href="live.html">回到播放器</a>
+  </header>
+  <main>
+    <section>
+      <h2>怎麼用</h2>
+      <p class="hint" style="margin:0">直接在下面的表格修改，或從 Excel 複製整塊表格貼到「從 Excel 貼上」框。按「儲存並套用」後，回到播放器（或重新整理播放器）就會換成新資料。資料只存在這台電腦的這個瀏覽器裡，不會上傳；換電腦或換瀏覽器時，請用「匯出備份」帶過去，或下載 data.js 覆蓋專案裡的同名檔案。</p>
+      <div class="row">
+        <button id="tpl">下載 Excel 範本（CSV）</button>
+        <label class="btn ghost" style="margin:0">匯入 CSV 範本<input type="file" id="csvfile" accept=".csv,text/csv" hidden></label>
+        <button id="exp">匯出備份</button>
+        <label class="btn ghost" style="margin:0">匯入備份<input type="file" id="jsonfile" accept=".json,application/json" hidden></label>
+        <button id="dljs">下載 data.js</button>
+        <button class="danger" id="reset">還原成預設資料</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>最終排名 第 1～12 名</h2>
+      <p class="hint">第 1～6 名會逐一頒獎並顯示成員（第五、六名為優勝）。成員用「、」分隔。組別只有學生組、社會組。</p>
+      <table><thead><tr><th>名次</th><th>隊名</th><th>組別</th><th>成員（用、分隔）</th></tr></thead><tbody id="final"></tbody></table>
+      <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;color:var(--mint)">從 Excel 貼上</summary>
+        <p class="hint" style="margin-top:8px">從 Excel 選取「名次、隊名、組別、成員…」這幾欄（可含標題列）複製後貼上。成員可以放在同一格用「、」分隔，也可以一人一欄。沒有名次欄時，依列的順序當作第 1～12 名。</p>
+        <textarea id="pasteFinal" placeholder="1	穩健收息隊	社會組	王思涵、陳柏宇"></textarea>
+        <div class="row"><button id="applyFinal">套用到表格</button><span class="warn" id="finalMsg"></span></div>
+      </details>
+    </section>
+
+    <section>
+      <h2>募資金額 第 1～12 名</h2>
+      <p class="hint">單位：元，依金額由高到低。畫面不顯示隊名，金額統一換算成「億元」呈現。</p>
+      <table><thead><tr><th>名次</th><th>金額（元）</th><th>換算</th></tr></thead><tbody id="fund"></tbody></table>
+      <div class="warn" id="fundWarn"></div>
+      <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;color:var(--mint)">從 Excel 貼上</summary>
+        <p class="hint" style="margin-top:8px">貼上一欄 12 個金額（第 1 名在最上面），或「名次、金額」兩欄。逗號、$ 符號會自動去掉。</p>
+        <textarea id="pasteFund" placeholder="4,865,000,000"></textarea>
+        <div class="row"><button id="applyFund">套用到表格</button><span class="warn" id="fundMsg"></span></div>
+      </details>
+    </section>
+
+    <section>
+      <h2>人氣王獎・募資王獎</h2>
+      <div class="grid2">
+        <div><label>人氣王 隊名</label><input id="popTeam"></div>
+        <div class="row" style="margin:0;gap:14px"><div><label>組別</label><select id="popGroup"></select></div><div style="flex:1"><label>獎勵</label><input id="popPrize"></div></div>
+        <div><label>募資王 隊名</label><input id="kingTeam"></div>
+        <div class="row" style="margin:0;gap:14px"><div><label>組別</label><select id="kingGroup"></select></div><div style="flex:1"><label>獎勵</label><input id="kingPrize"></div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>各名次獎金</h2>
+      <div class="grid2" id="prizes"></div>
+    </section>
+
+    <section>
+      <h2>結尾頁文字</h2>
+      <div class="grid2">
+        <div><label>大標</label><input id="endTitle"></div>
+        <div><label>副標</label><input id="endSub"></div>
+        <div><label>感謝詞</label><input id="endThanks"></div>
+      </div>
+    </section>
+  </main>
+  <div id="toast"></div>
+  <script>
+    const KEY = "esun-ceremony-data";
+    const GROUPS = ["學生組", "社會組"];
+    const RANK_NAME = { 1: "第一名", 2: "第二名", 3: "第三名", 4: "第四名", 5: "第五名（優勝）", 6: "第六名（優勝）" };
+    const $ = (id) => document.getElementById(id);
+    const clone = (o) => JSON.parse(JSON.stringify(o));
+    const D0 = clone(window.CEREMONY_DEFAULTS || {});
+    let data = clone(window.CEREMONY || D0);
+
+    function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2600); }
+    function hasSaved() { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } }
+    function status() { $("status").innerHTML = hasSaved() ? "目前使用：<b>設定頁儲存的資料</b>" : "目前使用：data.js 預設資料"; }
+    const groupOpts = (v) => GROUPS.map((g) => `<option${g === v ? " selected" : ""}>${g}</option>`).join("");
+    const normGroup = (s) => /社/.test(s || "") ? "社會組" : "學生組";
+    const num = (s) => Number(String(s == null ? "" : s).replace(/[^\d.]/g, "")) || 0;
+    const escA = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+    function render() {
+      const F = data.final || [];
+      $("final").innerHTML = Array.from({ length: 12 }, (_, i) => {
+        const t = F[i] || {};
+        return `<tr><td class="rk">${i + 1}</td><td><input data-f="team" data-i="${i}" value="${escA(t.team)}" placeholder="${RANK_NAME[i + 1] || "第 " + (i + 1) + " 名"}隊名"></td>
+          <td><select data-f="group" data-i="${i}">${groupOpts(t.group || "學生組")}</select></td>
+          <td><input data-f="members" data-i="${i}" value="${escA((t.members || []).join("、"))}" placeholder="${i < 6 ? "成員甲、成員乙" : "（第 7 名後畫面不顯示成員）"}"></td></tr>`;
+      }).join("");
+      const A = (data.fundraising && data.fundraising.amounts) || [];
+      $("fund").innerHTML = Array.from({ length: 12 }, (_, i) => `<tr><td class="rk">${i + 1}</td><td><input data-a="${i}" inputmode="numeric" value="${A[i] ? Number(A[i]).toLocaleString("en-US") : ""}"></td><td class="yi" id="yi${i}"></td></tr>`).join("");
+      const p = data.popularity || {}, k = data.fundKing || {}, e = data.ending || {}, P = data.prizes || {};
+      $("popTeam").value = p.team || ""; $("popGroup").innerHTML = groupOpts(p.group || "學生組"); $("popPrize").value = p.prize || "";
+      $("kingTeam").value = k.team || ""; $("kingGroup").innerHTML = groupOpts(k.group || "學生組"); $("kingPrize").value = k.prize || "";
+      $("prizes").innerHTML = [1, 2, 3, 4, 5, 6].map((r) => `<div><label>${RANK_NAME[r]}</label><input data-p="${r}" value="${escA(P[r])}"></div>`).join("");
+      $("endTitle").value = e.title || ""; $("endSub").value = e.sub || ""; $("endThanks").value = e.thanks || "";
+      updateYi(); status();
+    }
+    function updateYi() {
+      const vals = [...document.querySelectorAll("[data-a]")].map((el) => num(el.value));
+      vals.forEach((v, i) => { $("yi" + i).textContent = v ? (v / 1e8).toFixed(2) + " 億" : ""; });
+      const bad = vals.some((v, i) => i > 0 && v > vals[i - 1]);
+      $("fundWarn").textContent = bad ? "⚠️ 金額沒有由高到低排列，請確認名次順序。" : "";
+    }
+    document.addEventListener("input", (ev) => { if (ev.target.matches("[data-a]")) updateYi(); });
+
+    function collect() {
+      const out = clone(data);
+      out.final = Array.from({ length: 12 }, (_, i) => {
+        const q = (f) => document.querySelector(`[data-f="${f}"][data-i="${i}"]`).value.trim();
+        const members = q("members").split(/[、,，\/／;；]+/).map((s) => s.trim()).filter(Boolean);
+        return { team: q("team") || `第${i + 1}名隊伍名稱`, group: q("group"), members };
+      });
+      out.fundraising = Object.assign({ prefix: "$" }, data.fundraising || {}, { amounts: [...document.querySelectorAll("[data-a]")].map((el) => num(el.value)) });
+      out.popularity = { team: $("popTeam").value.trim(), group: $("popGroup").value, prize: $("popPrize").value.trim() };
+      out.fundKing = { team: $("kingTeam").value.trim(), group: $("kingGroup").value, prize: $("kingPrize").value.trim() };
+      out.prizes = {}; document.querySelectorAll("[data-p]").forEach((el) => { out.prizes[el.dataset.p] = el.value.trim(); });
+      out.ending = { title: $("endTitle").value.trim(), sub: $("endSub").value.trim(), thanks: $("endThanks").value.trim() };
+      return out;
+    }
+
+    $("save").onclick = () => {
+      data = collect();
+      try { localStorage.setItem(KEY, JSON.stringify(data)); status(); toast("已儲存！回到播放器就會套用新資料"); }
+      catch (e) { toast("無法儲存（瀏覽器不允許），請改用「下載 data.js」"); }
+    };
+    $("reset").onclick = () => {
+      if (!confirm("確定要清除設定頁儲存的資料，改回 data.js 的預設資料嗎？")) return;
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      data = clone(D0); render(); toast("已還原成預設資料");
+    };
+
+    // ── 貼上 / 匯入 ──
+    function parseTable(text) {
+      text = text.replace(/^﻿/, "").replace(/\r/g, "").trim();
+      if (!text) return [];
+      const tab = text.includes("\t");
+      return text.split("\n").map((line) => {
+        if (tab) return line.split("\t");
+        const cells = []; let cur = "", q = false;   // CSV（支援雙引號）
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (q) { if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
+          else if (ch === '"') q = true; else if (ch === ",") { cells.push(cur); cur = ""; } else cur += ch;
+        }
+        cells.push(cur); return cells;
+      }).map((r) => r.map((c) => c.trim())).filter((r) => r.some(Boolean));
+    }
+    function applyFinalRows(rows) {
+      let n = 0;
+      rows.forEach((r, idx) => {
+        if (!/\d/.test(r[0] || "") && /名次|隊名|team/i.test(r.join(""))) return;  // 標題列
+        let rk, rest;
+        if (/^\D*\d+\D*$/.test(r[0] || "") && r.length >= 2) { rk = num(r[0]); rest = r.slice(1); } else { rk = n + 1; rest = r; }
+        if (rk < 1 || rk > 12) return;
+        const [team, group, ...mem] = rest;
+        const i = rk - 1;
+        const set = (f, v) => { const el = document.querySelector(`[data-f="${f}"][data-i="${i}"]`); if (el) el.value = v; };
+        if (team) set("team", team);
+        if (group) set("group", normGroup(group));
+        const members = mem.filter((m) => m && !/^[\d,.$\s]+$/.test(m)).join("、");
+        if (members) set("members", members.split(/[、,，\/／;；]+/).map((s) => s.trim()).filter(Boolean).join("、"));
+        n++;
+      });
+      return n;
+    }
+    $("applyFinal").onclick = () => { const n = applyFinalRows(parseTable($("pasteFinal").value)); $("finalMsg").textContent = n ? `已套用 ${n} 列，記得按「儲存並套用」` : "讀不到資料，請確認貼上的格式"; };
+    $("applyFund").onclick = () => {
+      const rows = parseTable($("pasteFund").value).filter((r) => r.some((c) => /\d/.test(c)));
+      let n = 0;
+      rows.forEach((r, idx) => {
+        const cells = r.filter((c) => /\d/.test(c));
+        let i = idx, v = num(cells[0]);
+        if (cells.length >= 2 && num(cells[0]) >= 1 && num(cells[0]) <= 12) { i = num(cells[0]) - 1; v = num(cells[1]); }
+        const el = document.querySelector(`[data-a="${i}"]`); if (el && v) { el.value = v.toLocaleString("en-US"); n++; }
+      });
+      updateYi(); $("fundMsg").textContent = n ? `已套用 ${n} 個金額，記得按「儲存並套用」` : "讀不到金額";
+    };
+
+    function download(name, text, type) {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.style.display = "none"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    }
+    const csvCell = (s) => /[",\n]/.test(s) ? '"' + String(s).replace(/"/g, '""') + '"' : String(s);
+    $("tpl").onclick = () => {
+      const cur = collect();
+      const lines = [["名次", "隊名", "組別（學生組／社會組）", "成員（用、分隔）", "募資金額該名次（元）"].join(",")];
+      for (let i = 0; i < 12; i++) { const t = cur.final[i]; lines.push([i + 1, t.team, t.group, t.members.join("、"), cur.fundraising.amounts[i] || ""].map(csvCell).join(",")); }
+      download("ceremony-template.csv", "﻿" + lines.join("\r\n") + "\r\n", "text/csv;charset=utf-8");
+    };
+    $("csvfile").onchange = async (ev) => {
+      const f = ev.target.files[0]; if (!f) return;
+      const rows = parseTable(await f.text());
+      const body = rows.filter((r) => /^\D*\d+\D*$/.test(r[0] || ""));
+      const n = applyFinalRows(body.map((r) => r.slice(0, 4)));
+      body.forEach((r) => { const i = num(r[0]) - 1, v = num(r[4]); const el = document.querySelector(`[data-a="${i}"]`); if (el && v) el.value = v.toLocaleString("en-US"); });
+      updateYi(); ev.target.value = ""; toast(n ? `已匯入 ${n} 列，確認後按「儲存並套用」` : "讀不到資料，請用範本格式");
+    };
+    $("exp").onclick = () => download("ceremony-backup.json", JSON.stringify(collect(), null, 2), "application/json");
+    $("jsonfile").onchange = async (ev) => {
+      const f = ev.target.files[0]; if (!f) return;
+      try { const o = JSON.parse(await f.text()); data = Object.assign(clone(D0), o); render(); toast("已匯入備份，確認後按「儲存並套用」"); }
+      catch (e) { toast("這不是有效的備份檔"); }
+      ev.target.value = "";
+    };
+    $("dljs").onclick = () => {
+      const d = collect();
+      const js = "// 頒獎典禮資料（由「資料設定」頁匯出）\nwindow.CEREMONY_DEFAULTS = " + JSON.stringify(d, null, 2) + ";\n\n" +
+        "window.CEREMONY = JSON.parse(JSON.stringify(window.CEREMONY_DEFAULTS));\ntry {\n  const saved = JSON.parse(localStorage.getItem(\"esun-ceremony-data\") || \"null\");\n  if (saved && typeof saved === \"object\") for (const k of Object.keys(saved)) window.CEREMONY[k] = saved[k];\n} catch (e) {}\n";
+      download("data.js", js, "text/javascript");
+    };
+    render();
+  </script>
+</body>
+</html>

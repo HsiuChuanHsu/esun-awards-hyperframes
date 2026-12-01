@@ -1,0 +1,266 @@
+<template>
+  <style>
+    @font-face { font-family: "Noto Sans TC"; src: url("assets/fonts/NotoSansTC-VF-subset.woff2") format("woff2"), url("assets/fonts/NotoSansTC-VF.ttf") format("truetype"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; font-family: "Noto Sans TC", sans-serif; color: #fff; overflow: hidden; }
+    .aw-g { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
+    .aw-top { position: absolute; top: 54px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 22px; font-size: 28px; font-weight: 500; color: rgba(255,255,255,.85); letter-spacing: .06em; }
+    .aw-top img { width: 176px; height: 36px; }
+    .aw-top .bar { width: 2px; height: 28px; background: rgba(255,255,255,.4); }
+    .gtext { -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+    /* ── 懸念 ── */
+    .aw-beam { position: absolute; top: -140px; width: 560px; height: 1500px; transform-origin: 50% 0%;
+      clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); filter: blur(6px); mix-blend-mode: screen; }
+    .aw-beam.l { left: 160px; } .aw-beam.r { right: 160px; }
+    .aw-pool { position: absolute; left: 50%; top: 600px; width: 1500px; height: 520px; margin-left: -750px; }
+    .aw-title { position: absolute; top: 170px; left: 0; right: 0; text-align: center; font-size: 230px; font-weight: 900; line-height: 1.12; letter-spacing: .06em; white-space: nowrap; }
+    .aw-title .c { display: inline-block; }
+    .aw-sub { position: absolute; top: 450px; left: 0; right: 0; text-align: center; font-size: 44px; font-weight: 700; letter-spacing: .3em; padding-left: .3em; }
+    .aw-pill { position: absolute; top: 520px; left: 50%; transform: translateX(-50%); height: 84px; padding: 0 46px; border-radius: 42px; display: flex; align-items: center; gap: 18px; white-space: nowrap;
+      font-size: 44px; font-weight: 800; letter-spacing: .06em; background: rgba(7,28,41,.75); border: 2px solid; }
+    .aw-pill small { font-size: 32px; font-weight: 700; opacity: .85; letter-spacing: .2em; }
+    .aw-cards { position: absolute; top: 660px; left: 0; right: 0; display: flex; justify-content: center; gap: 60px; }
+    .aw-card { width: 900px; height: 136px; border-radius: 28px; padding: 3px; }
+    .aw-cards.two .aw-card { width: 700px; }
+    .aw-card-in { position: relative; width: 100%; height: 100%; border-radius: 25px; background: #071c29; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 26px; }
+    .aw-card-in .q { font-size: 80px; font-weight: 900; line-height: 1; }
+    .aw-scan { position: absolute; top: 0; bottom: 0; left: 0; width: 260px; }
+    .aw-soon { position: absolute; top: 850px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 36px; font-weight: 700; letter-spacing: .5em; color: #70D8D1; }
+    .aw-soon .d { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #70D8D1; margin-left: 14px; opacity: .25; }
+
+    /* ── 倒數（第一名） ── */
+    #aw-cd { position: absolute; inset: 0; opacity: 0; visibility: hidden; background: radial-gradient(60% 60% at 50% 50%, rgba(60,40,8,.55), rgba(3,16,26,.92) 70%); }
+    #aw-cd .n { position: absolute; left: 0; right: 0; top: 190px; text-align: center; font-size: 560px; font-weight: 900; line-height: 1; opacity: 0;
+      background: linear-gradient(180deg, #FFF6D8 0%, #FFE7A8 30%, #F2C66D 62%, #C8913A 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 60px rgba(242,198,109,.55)); }
+    #aw-cd .ring { position: absolute; left: 50%; top: 50%; width: 760px; height: 760px; margin: -380px 0 0 -380px; border-radius: 50%; border: 6px solid rgba(242,198,109,.7); opacity: 0; }
+
+    /* ── 揭曉 ── */
+    .aw-rays-wrap { position: absolute; left: 960px; top: 480px; width: 0; height: 0; }
+    .aw-rays { position: absolute; left: -1300px; top: -1300px; width: 2600px; height: 2600px; border-radius: 50%;
+      -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,.6) 25%, rgba(0,0,0,0) 55%); mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,.6) 25%, rgba(0,0,0,0) 55%); }
+    .aw-halo { position: absolute; left: 960px; top: 470px; width: 1500px; height: 760px; margin: -380px 0 0 -750px; }
+    .aw-label { position: absolute; top: 136px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 22px; }
+    .aw-label svg { width: 84px; height: 62px; }
+    .aw-label .t { font-size: 60px; font-weight: 900; letter-spacing: .3em; padding-left: .3em; }
+    .aw-tcard { position: absolute; left: 210px; width: 1500px; border-radius: 40px; padding: 4px; box-shadow: 0 30px 90px rgba(0,0,0,.45); }
+    .aw-tcard-in { position: relative; width: 100%; height: 100%; border-radius: 36px; overflow: hidden;
+      background: radial-gradient(90% 120% at 50% 0%, #0d3446 0%, #071c29 70%); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .aw-glow { position: absolute; left: 50%; top: 42%; width: 1200px; height: 240px; margin: -120px 0 0 -600px; }
+    .aw-name { position: relative; font-weight: 900; line-height: 1.15; white-space: nowrap; letter-spacing: .03em; }
+    .aw-meta { position: relative; margin-top: 8px; font-size: 36px; font-weight: 500; letter-spacing: .1em; color: rgba(255,255,255,.88); white-space: nowrap; }
+    .aw-mem { position: relative; margin-top: 10px; font-size: 38px; font-weight: 700; letter-spacing: .08em; color: #fff; white-space: nowrap; }
+    .aw-mem b { font-weight: 700; color: rgba(255,255,255,.6); margin-right: 14px; }
+    .aw-ticket { position: absolute; left: 410px; width: 1100px; display: flex; filter: drop-shadow(0 20px 40px rgba(0,0,0,.4)); }
+    .aw-ticket .stub { width: 230px; height: 100%; border-radius: 26px 0 0 26px; background: linear-gradient(180deg, #F7D58A, #C8913A);
+      display: flex; align-items: center; justify-content: center; color: #3d2a07;
+      -webkit-mask: radial-gradient(circle 16px at 100% 0, transparent 15px, #000 16px) top / 100% 51% no-repeat, radial-gradient(circle 16px at 100% 100%, transparent 15px, #000 16px) bottom / 100% 51% no-repeat; }
+    .aw-ticket .stub b { font-size: 50px; font-weight: 900; letter-spacing: .2em; padding-left: .2em; }
+    .aw-ticket .main { position: relative; flex: 1; height: 100%; border-radius: 0 26px 26px 0; overflow: hidden;
+      background: linear-gradient(90deg, #00A19B, #426FB1); display: flex; align-items: center; justify-content: center;
+      -webkit-mask: radial-gradient(circle 16px at 0 0, transparent 15px, #000 16px) top / 100% 51% no-repeat, radial-gradient(circle 16px at 0 100%, transparent 15px, #000 16px) bottom / 100% 51% no-repeat; }
+    .aw-ticket .perf { z-index: 2; position: absolute; left: 230px; top: 22px; bottom: 22px; border-left: 4px dashed rgba(255,255,255,.55); }
+    .aw-prize { font-size: 70px; font-weight: 900; letter-spacing: .06em; text-shadow: 0 4px 18px rgba(0,0,0,.25); white-space: nowrap; }
+    .aw-prize small { font-size: 40px; margin-right: 16px; }
+    .aw-shine { position: absolute; top: 0; bottom: 0; left: 0; width: 220px; background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.45), rgba(255,255,255,0)); }
+    #aw-fx { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+    #aw-flash { position: absolute; inset: 0; opacity: 0; background: radial-gradient(circle at 50% 55%, #ffffff 0%, #fff8e6 45%, #ffe7a8 100%); }
+  </style>
+  <div id="root" data-composition-id="awards" data-width="1920" data-height="1080">
+    <div id="aw-stages"></div>
+    <canvas data-layout-ignore id="aw-fx" width="1920" height="1080"></canvas>
+    <div id="aw-cd"><div class="ring"></div><div class="n">3</div><div class="n">2</div><div class="n">1</div></div>
+    <div id="aw-flash"></div>
+  </div>
+  <script>
+    (function () {
+      // ── 資料：改專案根目錄的 data.js（final 的第 1～6 名、prizes）──
+      const C = window.CEREMONY || {};
+      const FINAL = C.final || [];
+      const PRIZES = C.prizes || { 1: "新台幣 120,000 元", 2: "新台幣 50,000 元", 3: "新台幣 30,000 元", 4: "新台幣 20,000 元", 5: "新台幣 15,000 元", 6: "新台幣 15,000 元" };
+      const team = (rank) => FINAL[rank - 1] || { team: "第" + rank + "名隊伍名稱", group: "", members: [] };
+
+      const PAL = {
+        teal:   { g: "linear-gradient(180deg, #FFFFFF 0%, #DDF7F5 38%, #70D8D1 72%, #9BC2FE 100%)", c: "112,216,209", solid: "#70D8D1", border: "linear-gradient(120deg, #DDF7F5, #70D8D1 35%, #9BC2FE 65%, #426FB1)" },
+        bronze: { g: "linear-gradient(180deg, #FFE9D6 0%, #F3C49C 35%, #D98E58 70%, #9A5B2E 100%)", c: "224,150,95", solid: "#F3C49C", border: "linear-gradient(120deg, #FFE9D6, #D98E58 35%, #F3C49C 60%, #9A5B2E)" },
+        silver: { g: "linear-gradient(180deg, #FFFFFF 0%, #F2F5FA 35%, #C9D2DE 70%, #8E9AAB 100%)", c: "220,230,245", solid: "#E4EAF3", border: "linear-gradient(120deg, #FFFFFF, #C9D2DE 35%, #F2F5FA 60%, #8E9AAB)" },
+        gold:   { g: "linear-gradient(180deg, #FFF6D8 0%, #FFE7A8 30%, #F2C66D 62%, #C8913A 100%)", c: "242,198,109", solid: "#FFE7A8", border: "linear-gradient(120deg, #FFE7A8, #C8913A 30%, #F2C66D 55%, #FFF6D8 80%, #C8913A)" },
+      };
+      // ── 時間表（段落內秒數；scripts/build.py 的段落表要一致）──
+      // 每一名：懸念 進場 2.5＋停留 4；揭曉 進場 2.5＋停留 8；第一名揭曉前多 3 秒倒數
+      const STAGES = [
+        { title: "優勝", sub: "第五名 · 第六名", ranks: [5, 6], pal: "teal", fx: 90 },
+        { title: "第四名", ranks: [4], pal: "teal", fx: 110 },
+        { title: "第三名", ranks: [3], pal: "bronze", fx: 140 },
+        { title: "第二名", ranks: [2], pal: "silver", fx: 170 },
+        { title: "第一名", ranks: [1], pal: "gold", fx: 240, countdown: true },
+      ];
+      let t0 = 0;
+      for (const s of STAGES) { s.s0 = t0; s.r0 = t0 + 6.5; s.f0 = s.r0 + (s.countdown ? 3 : 0); s.end = s.f0 + 10.5; t0 = s.end; }
+      const END = t0; // 88
+
+      const crown = (id) => '<svg viewBox="0 0 132 96" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A8"/><stop offset=".5" stop-color="#F2C66D"/><stop offset="1" stop-color="#C8913A"/></linearGradient></defs>' +
+        '<path d="M10 30 L38 56 L66 12 L94 56 L122 30 L112 80 L20 80 Z" fill="url(#' + id + ')"/><rect x="20" y="84" width="92" height="10" rx="4" fill="url(#' + id + ')"/>' +
+        '<circle cx="10" cy="26" r="8" fill="#FFE7A8"/><circle cx="66" cy="9" r="9" fill="#FFE7A8"/><circle cx="122" cy="26" r="8" fill="#FFE7A8"/></svg>';
+      const esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+      const units = (str) => { let u = 0; for (const ch of String(str)) u += /[⺀-鿿＀-￯]/.test(ch) ? 1.04 : 0.64; return Math.max(u, 1); };
+
+      const host = document.getElementById("aw-stages");
+      STAGES.forEach((s, i) => {
+        const P = PAL[s.pal];
+        const two = s.ranks.length > 1;
+        // 懸念
+        const sg = document.createElement("div");
+        sg.className = "aw-g"; sg.id = "aw-s" + i;
+        const beamBg = "linear-gradient(180deg, rgba(" + P.c + ",.30) 0%, rgba(" + P.c + ",.10) 55%, rgba(" + P.c + ",0) 85%)";
+        sg.innerHTML =
+          '<div class="aw-pool" style="background: radial-gradient(50% 50% at 50% 50%, rgba(' + P.c + ',.22), rgba(' + P.c + ',0) 70%)"></div>' +
+          '<div class="aw-beam l" style="background:' + beamBg + '"></div><div class="aw-beam r" style="background:' + beamBg + '"></div>' +
+          '<div class="aw-top"><img src="assets/img/esun-logo-white.svg" alt="玉山金控" /><span class="bar"></span><span>2026 Agent 基金經理人 · 最終排名</span></div>' +
+          '<div class="aw-title">' + [...s.title].map((ch) => '<span class="c gtext" style="background-image:' + P.g + ';filter: drop-shadow(0 8px 40px rgba(' + P.c + ',.45))">' + ch + '</span>').join("") + '</div>' +
+          (s.sub ? '<div class="aw-sub" style="color:' + P.solid + '">' + s.sub + '</div>' : '') +
+          '<div class="aw-pill" style="border-color: rgba(' + P.c + ',.85); color:' + P.solid + '; top:' + (s.sub ? 540 : 500) + 'px"><small>獎金</small>' + esc(two ? "每隊 " + PRIZES[s.ranks[0]] : PRIZES[s.ranks[0]]) + '</div>' +
+          '<div class="aw-cards' + (two ? " two" : "") + '">' + s.ranks.map(() =>
+            '<div class="aw-card" style="background:' + P.border + '; box-shadow: 0 0 60px rgba(' + P.c + ',.3)"><div class="aw-card-in" data-layout-allow-overflow>' +
+            '<span class="q" style="color: rgba(' + P.c + ',.95)">？</span><span class="q" style="color: rgba(' + P.c + ',.95)">？</span><span class="q" style="color: rgba(' + P.c + ',.95)">？</span>' +
+            '<div class="aw-scan" style="background: linear-gradient(90deg, rgba(' + P.c + ',0), rgba(' + P.c + ',.35), rgba(' + P.c + ',0))"></div></div></div>').join("") + '</div>' +
+          '<div class="aw-soon">得主即將揭曉<span class="d"></span><span class="d"></span><span class="d"></span></div>';
+        host.appendChild(sg);
+
+        // 揭曉
+        const rg = document.createElement("div");
+        rg.className = "aw-g"; rg.id = "aw-r" + i;
+        const cardH = two ? 238 : 400, cardTop = two ? [232, 494] : [244], tkTop = two ? 772 : 700, tkH = two ? 168 : 190;
+        rg.innerHTML =
+          '<div class="aw-halo" style="background: radial-gradient(50% 50% at 50% 50%, rgba(' + P.c + ',.30), rgba(' + P.c + ',0) 70%)"></div>' +
+          '<div class="aw-rays-wrap"><div class="aw-rays" style="background: repeating-conic-gradient(from 0deg, rgba(' + P.c + ',.16) 0deg 5deg, rgba(' + P.c + ',0) 5deg 15deg)"></div></div>' +
+          '<div class="aw-top"><img src="assets/img/esun-logo-white.svg" alt="玉山金控" /><span class="bar"></span><span>2026 Agent 基金經理人 · 最終排名</span></div>' +
+          '<div class="aw-label">' + crown("aw-gold-" + i) + '<span class="t gtext" style="background-image:' + P.g + '">' + s.title + (two ? "　第五名 · 第六名" : "") + '</span></div>' +
+          s.ranks.map((rk, k) => {
+            const tm = team(rk);
+            const mem = (tm.members || []).filter(Boolean).join("、");
+            const nameMax = two ? 104 : 150, nameW = two ? 1300 : 1360;
+            const fs = Math.round(Math.min(nameMax, nameW / units(tm.team)));
+            const line2 = two
+              ? '<div class="aw-meta">' + esc(tm.group || "") + (mem ? '　｜　成員　' + esc(mem) : '') + '</div>'
+              : '<div class="aw-meta">' + esc(tm.group || "") + '</div>' + (mem ? '<div class="aw-mem"><b>成員</b>' + esc(mem) + '</div>' : '');
+            return '<div class="aw-tcard" style="top:' + cardTop[k] + 'px; height:' + cardH + 'px; background:' + P.border + '; box-shadow: 0 30px 90px rgba(0,0,0,.45), 0 0 80px rgba(' + P.c + ',.25)">' +
+              '<div class="aw-tcard-in"><div class="aw-glow" style="background: radial-gradient(50% 50% at 50% 50%, rgba(' + P.c + ',.32), rgba(' + P.c + ',0) 70%)"></div>' +
+              '<div class="aw-name gtext" style="font-size:' + fs + 'px; background-image:' + P.g + '">' + esc(tm.team) + '</div>' + line2 + '</div></div>';
+          }).join("") +
+          '<div class="aw-ticket" style="top:' + tkTop + 'px; height:' + tkH + 'px"><div class="stub"><b>獎金</b></div><div class="perf"></div><div class="main" data-layout-allow-overflow>' +
+          '<div class="aw-prize">' + (two ? "<small>每隊</small>" : "") + esc(PRIZES[s.ranks[0]]) + '</div><div class="aw-shine"></div></div></div>';
+        host.appendChild(rg);
+      });
+
+      // ── 粒子：彩帶雨、禮炮、（第一名）金色光塵；全部由時間 t 計算，週期 4 秒 ──
+      const W = 1920, H = 1080, PER = 4, TAU = Math.PI * 2;
+      let seed = 120000;
+      const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+      const COLORS = {
+        teal: ["#00A19B", "#70D8D1", "#9BC2FE", "#426FB1", "#FFFFFF", "#DDF7F5"],
+        bronze: ["#F3C49C", "#D98E58", "#FFE9D6", "#70D8D1", "#9BC2FE", "#FFFFFF"],
+        silver: ["#FFFFFF", "#E4EAF3", "#C9D2DE", "#9BC2FE", "#70D8D1", "#F2C66D"],
+        gold: ["#FFE7A8", "#F2C66D", "#C8913A", "#FFFFFF", "#70D8D1", "#FFF6D8"],
+      };
+      const rain = Array.from({ length: 240 }, () => ({ x: rnd() * W, y0: rnd(), k: 1 + Math.floor(rnd() * 2), sw: 10 + rnd() * 40, swk: 1 + Math.floor(rnd() * 2),
+        ph: rnd(), rot: (rnd() > 0.5 ? 1 : -1) * (1 + Math.floor(rnd() * 3)), flip: 1 + Math.floor(rnd() * 4), w: 8 + rnd() * 10, h: 14 + rnd() * 12, ci: Math.floor(rnd() * 6), strip: rnd() < 0.3 }));
+      const burst = Array.from({ length: 260 }, (_, i) => { const left = i % 2 === 0; const ang = -Math.PI / 2 + (left ? 1 : -1) * (0.25 + rnd() * 0.55); const sp = 1500 + rnd() * 1300;
+        return { x0: left ? -20 : W + 20, y0: H + 10, vx: Math.cos(ang) * sp * (left ? 1 : -1) * (left ? 1 : -1), vy: Math.sin(ang) * sp, w: 9 + rnd() * 10, h: 14 + rnd() * 14, ci: Math.floor(rnd() * 6), spin: (rnd() - 0.5) * 30, ph: rnd() * 6 }; });
+      burst.forEach((b, i) => { b.vx = (i % 2 === 0 ? 1 : -1) * Math.abs(b.vx); });
+      const dust = Array.from({ length: 120 }, () => ({ x: rnd() * W, y0: rnd(), k: 1 + Math.floor(rnd() * 2), r: 1.2 + rnd() * 3.2, ph: rnd(), a: 0.35 + rnd() * 0.6 }));
+      const ctx = document.getElementById("aw-fx").getContext("2d");
+      function draw(t) {
+        ctx.clearRect(0, 0, W, H);
+        const s = STAGES.find((x) => t >= x.f0 && t < x.end);
+        if (!s) return;
+        const lt = t - s.f0, u = (t % PER) / PER, cols = COLORS[s.pal];
+        const A = Math.min(1, Math.max(0, (lt - 0.3) / 1.6));
+        if (s.pal === "gold") {
+          for (const d of dust) {
+            const q = (d.y0 + u * d.k) % 1, y = H + 20 - q * (H + 40), tw = 0.5 + 0.5 * Math.sin(TAU * (u * 2 + d.ph));
+            ctx.beginPath(); ctx.arc(d.x + 16 * Math.sin(TAU * (u + d.ph)), y, d.r, 0, TAU);
+            ctx.fillStyle = `rgba(255,231,168,${d.a * tw * A})`; ctx.fill();
+          }
+        }
+        for (let n = 0; n < s.fx; n++) {
+          const p = rain[n], q = (p.y0 + u * p.k) % 1, y = -60 + q * (H + 120), x = p.x + p.sw * Math.sin(TAU * (u * p.swk + p.ph));
+          ctx.save(); ctx.translate(x, y); ctx.rotate(TAU * (u * p.rot + p.ph)); ctx.scale(1, Math.cos(TAU * (u * p.flip + p.ph)));
+          ctx.globalAlpha = A * 0.9; ctx.fillStyle = cols[p.ci];
+          if (p.strip) ctx.fillRect(-2, -p.h, 4, p.h * 2); else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+        if (lt < 2.5) {
+          const bt = Math.max(0, lt - 0.05), fade = lt < 1.8 ? 1 : Math.max(0, (2.45 - lt) / 0.65), nb = Math.min(260, s.fx + 40);
+          for (let n = 0; n < nb; n++) {
+            const b = burst[n], drag = (1 - Math.exp(-2.2 * bt)) / 2.2;
+            ctx.save(); ctx.translate(b.x0 + b.vx * drag, b.y0 + b.vy * drag + 520 * bt * bt); ctx.rotate(b.ph + b.spin * bt * 0.3); ctx.scale(1, Math.cos(b.ph + bt * 9));
+            ctx.globalAlpha = fade; ctx.fillStyle = cols[b.ci]; ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); ctx.restore();
+          }
+        }
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      const clock = { t: 0 };
+      tl.fromTo(clock, { t: 0 }, { t: END, duration: END, ease: "none", onUpdate: () => draw(clock.t) }, 0);
+      STAGES.forEach((s, i) => {
+        const S = "#aw-s" + i, R = "#aw-r" + i, a = s.s0, H0 = a + 2.5;
+        // 懸念進場
+        tl.set(S, { autoAlpha: 1 }, a);
+        tl.fromTo(S + " .aw-beam.l", { rotation: 40, opacity: 0 }, { rotation: -14, opacity: 1, duration: 1.2, ease: "power3.out" }, a);
+        tl.fromTo(S + " .aw-beam.r", { rotation: -40, opacity: 0 }, { rotation: 14, opacity: 1, duration: 1.2, ease: "power3.out" }, a);
+        tl.fromTo(S + " .aw-pool", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 1.0, ease: "power2.out" }, a + 0.3);
+        tl.fromTo(S + " .aw-top", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.out" }, a + 0.2);
+        tl.fromTo(S + " .aw-title .c", { opacity: 0, scale: 1.9, filter: "blur(18px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.42, ease: "expo.out", stagger: 0.14 }, a + 0.35);
+        if (s.sub) tl.fromTo(S + " .aw-sub", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, a + 1.0);
+        tl.fromTo(S + " .aw-pill", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(1.8)" }, a + 1.15);
+        tl.fromTo(S + " .aw-card", { opacity: 0, scaleX: 0.2 }, { opacity: 1, scaleX: 1, duration: 0.7, ease: "power4.out", stagger: 0.1 }, a + 1.45);
+        tl.fromTo(S + " .aw-soon", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.out" }, a + 1.9);
+        // 懸念停留（4 秒一圈）
+        for (let k = 0; k < 4; k++) {
+          tl.fromTo(S + " .aw-card", { scale: 1 }, { immediateRender: false, scale: 1.035, duration: 0.12, ease: "power2.out" }, H0 + k);
+          tl.to(S + " .aw-card", { scale: 1, duration: 0.38, ease: "power2.in" }, H0 + k + 0.12);
+          tl.fromTo(S + " .aw-soon .d", { opacity: 0.25 }, { immediateRender: false, opacity: 1, duration: 0.18, stagger: 0.18, ease: "none" }, H0 + k);
+          tl.to(S + " .aw-soon .d", { opacity: 0.25, duration: 0.3, ease: "none" }, H0 + k + 0.6);
+        }
+        tl.fromTo(S + " .aw-scan", { x: -280 }, { x: 900, duration: 2, ease: "power1.inOut", repeat: 1 }, H0);
+        tl.fromTo(S + " .aw-beam.l", { rotation: -14 }, { immediateRender: false, rotation: -4, duration: 2, ease: "sine.inOut", yoyo: true, repeat: 1 }, H0);
+        tl.fromTo(S + " .aw-beam.r", { rotation: 14 }, { immediateRender: false, rotation: 4, duration: 2, ease: "sine.inOut", yoyo: true, repeat: 1 }, H0);
+
+        // 第一名：3、2、1 倒數
+        if (s.countdown) {
+          tl.set("#aw-cd", { autoAlpha: 1 }, s.r0);
+          tl.fromTo("#aw-cd", { opacity: 0 }, { immediateRender: false, opacity: 1, duration: 0.3, ease: "power1.out" }, s.r0);
+          document.querySelectorAll("#aw-cd .n").forEach((el, k) => {
+            tl.fromTo(el, { opacity: 0, scale: 1.8, filter: "blur(16px) drop-shadow(0 0 60px rgba(242,198,109,.55))" }, { opacity: 1, scale: 1, filter: "blur(0px) drop-shadow(0 0 60px rgba(242,198,109,.55))", duration: 0.35, ease: "expo.out" }, s.r0 + k);
+            tl.to(el, { opacity: 0, scale: 0.7, duration: 0.3, ease: "power2.in" }, s.r0 + k + 0.68);
+          });
+          for (let k = 0; k < 3; k++) tl.fromTo("#aw-cd .ring", { opacity: 0.9, scale: 0.5 }, { immediateRender: false, opacity: 0, scale: 1.4, duration: 0.9, ease: "power2.out" }, s.r0 + k);
+          tl.set("#aw-cd", { autoAlpha: 0 }, s.f0);
+        }
+
+        // 揭曉：閃光直接切到隊名（不留「？？？」）
+        const f = s.f0, RH = f + 2.5;
+        tl.set(S, { autoAlpha: 0 }, f);
+        tl.set(R, { autoAlpha: 1 }, f);
+        tl.fromTo("#aw-flash", { opacity: 1 }, { immediateRender: false, opacity: 0, duration: 0.8, ease: "power2.out" }, f);
+        tl.fromTo(R + " .aw-rays", { opacity: 0, scale: 0.4, rotation: -20 }, { opacity: 1, scale: 1, rotation: 0, duration: 2.45, ease: "expo.out" }, f + 0.05);
+        tl.fromTo(R + " .aw-halo", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.out" }, f + 0.1);
+        tl.fromTo(R + " .aw-tcard", { opacity: 0, rotationX: -80, scale: 0.7, y: 120 }, { opacity: 1, rotationX: 0, scale: 1, y: 0, duration: 0.9, ease: "back.out(1.3)", stagger: 0.12 }, f + 0.1);
+        tl.fromTo(R + " .aw-name", { scale: 1.25, filter: "blur(14px)" }, { scale: 1, filter: "blur(0px)", duration: 0.6, ease: "expo.out", stagger: 0.12 }, f + 0.3);
+        tl.fromTo(R + " .aw-label", { opacity: 0, y: -40, scale: 1.2 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "back.out(2)" }, f + 0.55);
+        tl.fromTo(R + " .aw-meta", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, f + 0.85);
+        if (document.querySelector(R + " .aw-mem")) tl.fromTo(R + " .aw-mem", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, f + 1.0);
+        tl.fromTo(R + " .aw-ticket", { opacity: 0, y: 90, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "expo.out" }, f + 1.2);
+        tl.fromTo(R + " .aw-top", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.out" }, f + 1.6);
+        // 揭曉停留（8 秒，4 秒一圈）
+        tl.fromTo(R + " .aw-rays", { rotation: 0 }, { immediateRender: false, rotation: 30, duration: 8, ease: "none" }, RH);
+        tl.fromTo(R + " .aw-glow", { opacity: 0.5 }, { opacity: 1, duration: 1, ease: "sine.inOut", yoyo: true, repeat: 7 }, RH);
+        for (let k = 0; k < 2; k++) tl.fromTo(R + " .aw-shine", { x: -260 }, { x: 1100, immediateRender: k === 0, duration: 1.1, ease: "power2.inOut" }, RH + 0.4 + 4 * k);
+        if (i < STAGES.length - 1) tl.set(R, { autoAlpha: 0 }, s.end);
+      });
+      draw(0);
+      window.__timelines["awards"] = tl;
+    })();
+  </script>
+</template>

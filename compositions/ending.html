@@ -1,0 +1,75 @@
+<template>
+  <style>
+    @font-face { font-family: "Noto Sans TC"; src: url("assets/fonts/NotoSansTC-VF-subset.woff2") format("woff2"), url("assets/fonts/NotoSansTC-VF.ttf") format("truetype"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; font-family: "Noto Sans TC", sans-serif; color: #fff; overflow: hidden; }
+    #en-fx { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+    #en-rays-wrap { position: absolute; left: 960px; top: 470px; width: 0; height: 0; }
+    #en-rays { position: absolute; left: -1300px; top: -1300px; width: 2600px; height: 2600px; border-radius: 50%;
+      background: repeating-conic-gradient(from 0deg, rgba(112,216,209,.10) 0deg 5deg, rgba(112,216,209,0) 5deg 15deg);
+      -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,.6) 25%, rgba(0,0,0,0) 55%); mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,.6) 25%, rgba(0,0,0,0) 55%); }
+    #en-halo { position: absolute; left: 50%; top: 470px; width: 1700px; height: 700px; margin: -350px 0 0 -850px;
+      background: radial-gradient(50% 50% at 50% 50%, rgba(0,161,155,.28), rgba(0,161,155,0) 70%); }
+    #en-stack { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 40px; }
+    #en-logo { width: 352px; height: 72px; }
+    #en-title { margin-top: 56px; font-size: 150px; font-weight: 900; line-height: 1.2; letter-spacing: .06em; white-space: nowrap; }
+    #en-title .c { display: inline-block;
+      background: linear-gradient(180deg, #FFF6D8 0%, #FFE7A8 32%, #F2C66D 64%, #C8913A 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 10px 40px rgba(242,198,109,.4)); }
+    #en-rule { margin-top: 26px; width: 820px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, rgba(0,161,155,0), #00A19B 20%, #426FB1 80%, rgba(66,111,177,0)); }
+    #en-sub { margin-top: 30px; font-size: 44px; font-weight: 700; letter-spacing: .1em; color: #fff; white-space: nowrap; }
+    #en-thanks { margin-top: 22px; font-size: 38px; font-weight: 500; letter-spacing: .14em; color: #70D8D1; white-space: nowrap; }
+  </style>
+  <div id="root" data-composition-id="ending" data-width="1920" data-height="1080">
+    <div id="en-halo"></div>
+    <div id="en-rays-wrap"><div id="en-rays"></div></div>
+    <canvas data-layout-ignore id="en-fx" width="1920" height="1080"></canvas>
+    <div id="en-stack">
+      <img id="en-logo" src="assets/img/esun-logo-white.svg" alt="玉山金控" />
+      <div id="en-title"></div>
+      <div id="en-rule"></div>
+      <div id="en-sub"></div>
+      <div id="en-thanks"></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      // 文字：改專案根目錄的 data.js（ending）
+      const E = (window.CEREMONY && window.CEREMONY.ending) || {};
+      const title = E.title || "恭喜所有得獎隊伍";
+      document.getElementById("en-title").innerHTML = [...title].map((ch) => '<span class="c">' + (ch === " " ? "&nbsp;" : ch.replace(/[&<>]/g, "")) + '</span>').join("");
+      document.getElementById("en-sub").textContent = E.sub || "2026 Agent 基金經理人 · ETF Demo Day 頒獎典禮";
+      const thanksEl = document.getElementById("en-thanks");
+      thanksEl.textContent = E.thanks == null ? "感謝各位蒞臨，我們明年見！" : E.thanks;
+      thanksEl.hidden = !thanksEl.textContent.trim();
+      const W = 1920, H = 1080, P = 4, TAU = Math.PI * 2, END = 11;
+      let s = 1219;
+      const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+      const COLORS = ["#00A19B", "#70D8D1", "#9BC2FE", "#426FB1", "#F2C66D", "#FFE7A8", "#FFFFFF"];
+      const rain = Array.from({ length: 70 }, () => ({ x: rnd() * W, y0: rnd(), sw: 10 + rnd() * 40, ph: rnd(), rot: (rnd() > 0.5 ? 1 : -1), flip: 1 + Math.floor(rnd() * 3), w: 8 + rnd() * 9, h: 13 + rnd() * 10, c: COLORS[Math.floor(rnd() * COLORS.length)] }));
+      const ctx = document.getElementById("en-fx").getContext("2d");
+      function draw(t) {
+        const u = (t % P) / P, A = Math.min(1, Math.max(0, (t - 1) / 1.5)) * 0.75;
+        ctx.clearRect(0, 0, W, H);
+        for (const p of rain) {
+          const q = (p.y0 + u) % 1, y = -60 + q * (H + 120), x = p.x + p.sw * Math.sin(TAU * (u + p.ph));
+          ctx.save(); ctx.translate(x, y); ctx.rotate(TAU * (u * p.rot + p.ph)); ctx.scale(1, Math.cos(TAU * (u * p.flip + p.ph)));
+          ctx.globalAlpha = A; ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+        }
+      }
+      const tl = gsap.timeline({ paused: true });
+      const clock = { t: 0 };
+      tl.fromTo(clock, { t: 0 }, { t: END, duration: END, ease: "none", onUpdate: () => draw(clock.t) }, 0);
+      tl.fromTo("#en-halo", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 1.4, ease: "power2.out" }, 0);
+      tl.fromTo("#en-rays", { opacity: 0, scale: 0.5, rotation: -15 }, { opacity: 1, scale: 1, rotation: 0, duration: 2.6, ease: "expo.out" }, 0.1);
+      tl.fromTo("#en-logo", { opacity: 0, y: -24, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.9, ease: "expo.out" }, 0.2);
+      tl.fromTo("#en-title .c", { opacity: 0, y: 40, filter: "blur(12px) drop-shadow(0 10px 40px rgba(242,198,109,.4))" }, { opacity: 1, y: 0, filter: "blur(0px) drop-shadow(0 10px 40px rgba(242,198,109,.4))", duration: 0.7, ease: "power4.out", stagger: 0.08 }, 0.5);
+      tl.fromTo("#en-rule", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.9, ease: "power3.inOut" }, 1.2);
+      tl.fromTo("#en-sub", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 1.5);
+      if (!thanksEl.hidden) tl.fromTo("#en-thanks", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power1.out" }, 1.9);
+      // 停留 3–11（4 秒一圈）：光芒緩慢旋轉、光暈呼吸
+      tl.fromTo("#en-rays", { rotation: 0 }, { immediateRender: false, rotation: 30, duration: 8, ease: "none" }, 3);
+      tl.fromTo("#en-halo", { opacity: 1 }, { immediateRender: false, opacity: 0.65, duration: 2, ease: "sine.inOut", yoyo: true, repeat: 3 }, 3);
+      window.__timelines["ending"] = tl;
+    })();
+  </script>
+</template>

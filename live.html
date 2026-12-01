@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>現場播放｜頒獎典禮</title>
+  <script src="assets/vendor/hyperframes-player.global.js"></script>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; }
+    hyperframes-player { position: absolute; inset: 0; width: 100vw; height: 100vh; }
+    #black { position: fixed; inset: 0; background: #000; display: none; z-index: 5; }
+    #hud { position: fixed; left: 16px; bottom: 14px; z-index: 6; font: 500 14px/1.5 "Noto Sans TC", system-ui, sans-serif;
+      color: rgba(255,255,255,.75); background: rgba(0,0,0,.55); padding: 8px 12px; border-radius: 8px; pointer-events: none; }
+    #hud b { color: #70D8D1; }
+  </style>
+</head>
+<body>
+  <hyperframes-player id="p" src="index.html?live" runtime-src="assets/vendor/hyperframe.runtime.iife.js"
+    width="1920" height="1080" disable-click-to-play disable-fullscreen no-load-timeout assets-loading-ui="none"></hyperframes-player>
+  <audio id="score" src="assets/audio/corporate-orchestral-loop-30s.wav" preload="auto" loop></audio>
+  <div id="black"></div>
+  <div id="hud"></div>
+  <script>
+    // 段落表：與 index.html 的時間一致（start＝進場開始、hold＝停留開始、end＝停留結束）
+    const CUES = [
+      { label: "開場", start: 0, hold: 3, end: 7 },
+      { label: "人氣王獎（懸念）", start: 7, hold: 9.5, end: 13.5 },
+      { label: "揭曉人氣王＋慶祝", start: 13.5, hold: 16, end: 28 },
+      { label: "募資金額跑分（億元）", start: 28, hold: 38.5, end: 42.5 },
+      { label: "募資王獎（懸念）", start: 42.5, hold: 45, end: 49 },
+      { label: "揭曉募資王＋慶祝", start: 49, hold: 51.5, end: 63.5 },
+      { label: "最終排名揭曉", start: 63.5, hold: 66.5, end: 70.5 },
+      { label: "優勝（第五、六名）（懸念）", start: 70.5, hold: 73, end: 77 },
+      { label: "優勝（第五、六名）（揭曉）", start: 77, hold: 79.5, end: 87.5 },
+      { label: "第四名（懸念）", start: 87.5, hold: 90, end: 94 },
+      { label: "第四名（揭曉）", start: 94, hold: 96.5, end: 104.5 },
+      { label: "第三名（懸念）", start: 104.5, hold: 107, end: 111 },
+      { label: "第三名（揭曉）", start: 111, hold: 113.5, end: 121.5 },
+      { label: "第二名（懸念）", start: 121.5, hold: 124, end: 128 },
+      { label: "第二名（揭曉）", start: 128, hold: 130.5, end: 138.5 },
+      { label: "第一名（懸念）", start: 138.5, hold: 141, end: 145 },
+      { label: "第一名（倒數＋揭曉）", start: 145, hold: 150.5, end: 158.5 },
+      { label: "最終完整排名", start: 158.5, hold: 161.5, end: 169.5 },
+      { label: "結尾", start: 169.5, hold: 172.5, end: 180.5 },
+    ];
+    const p = document.getElementById("p");
+    const hud = document.getElementById("hud");
+    const score = document.getElementById("score");
+    score.volume = 0.38;
+    let idx = -1, looping = false, hudOn = true, goToken = 0;
+
+    function render() {
+      const now = idx < 0 ? "待機（按空白鍵開始）" : `${idx + 1}/${CUES.length} ${CUES[idx].label}${looping ? "・停留中" : ""}`;
+      const next = CUES[idx + 1] ? `下一段：${CUES[idx + 1].label}` : "已是最後一段";
+      hud.innerHTML = `<b>${now}</b>　${next}<br>空白鍵/→ 下一段　← 上一段　R 重播　F 全螢幕　B 黑畫面　S 資料設定　H 隱藏提示`;
+      hud.style.display = hudOn ? "block" : "none";
+    }
+    // 只用 range-end 讓每段停在段尾，循環由這裡自己跳回停留開頭（不用 range-start/loop，避免跳段時被帶到停留畫面）
+    function enterHold(c) { looping = true; render(); }
+    function playFrom(c, t) {
+      const my = ++goToken;
+      p.pause(); p.loop = false; p.rangeStart = null; p.rangeEnd = c.end;
+      p.seek(t);
+      setTimeout(() => { if (my === goToken) p.play(); }, 60);
+    }
+    function startScore() { if (score.paused) score.play().catch(() => {}); }
+    function go(i, toHold) {
+      idx = Math.max(-1, Math.min(CUES.length - 1, i));
+      looping = false;
+      if (idx < 0) { goToken++; score.pause(); score.currentTime = 0; p.pause(); p.loop = false; p.rangeStart = null; p.rangeEnd = null; p.seek(0); render(); return; }
+      startScore();
+      const c = CUES[idx];
+      if (toHold) { enterHold(c); playFrom(c, c.hold); return; }
+      playFrom(c, c.start);
+      render();
+    }
+    p.addEventListener("timeupdate", () => {
+      if (idx < 0 || looping) return;
+      if (p.currentTime >= CUES[idx].hold) enterHold(CUES[idx]);
+    });
+    // 播到段尾：跳回停留開頭繼續播，形成無縫循環
+    p.addEventListener("ended", () => {
+      if (idx < 0) return;
+      const c = CUES[idx];
+      if (p.currentTime < c.end - 0.2) return; // 不是這一段播完的事件，忽略
+      enterHold(c);
+      p.seek(c.hold, { keepPlaying: true });
+      p.play();
+    });
+
+    addEventListener("keydown", (e) => {
+      const k = e.key;
+      if ([" ", "ArrowRight", "PageDown", "Enter"].includes(k)) { e.preventDefault(); go(idx + 1); }
+      else if (["ArrowLeft", "PageUp"].includes(k)) { e.preventDefault(); go(idx - 1, true); }
+      else if (k === "r" || k === "R") go(idx);
+      else if (k === "f" || k === "F") { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+      else if (k === "b" || k === "B") { const b = document.getElementById("black"); b.style.display = b.style.display === "block" ? "none" : "block"; }
+      else if (k === "h" || k === "H") { hudOn = !hudOn; render(); }
+      else if (k === "s" || k === "S") { location.href = "settings.html"; }
+      else if (/^[1-9]$/.test(k) && +k <= CUES.length) go(+k - 1);
+    });
+    p.addEventListener("ready", () => { p.seek(0); render(); });
+    // 在另一個分頁按了「資料設定」的儲存 → 這裡自動重新載入新資料
+    addEventListener("storage", (e) => { if (e.key === "esun-ceremony-data") location.reload(); });
+    // 若從設定頁返回時瀏覽器還原了快取頁面，重新讀取最新設定
+    addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
+    render();
+  </script>
+</body>
+</html>

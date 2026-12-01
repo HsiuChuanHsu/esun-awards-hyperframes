@@ -1,0 +1,98 @@
+<template>
+  <style>
+    @font-face { font-family: "Noto Sans TC"; src: url("assets/fonts/NotoSansTC-VF-subset.woff2") format("woff2"), url("assets/fonts/NotoSansTC-VF.ttf") format("truetype"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; font-family: "Noto Sans TC", sans-serif; color: #fff; overflow: hidden; }
+    #fi-dust { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+    .fi-beam { position: absolute; bottom: -60px; width: 420px; height: 1400px; transform-origin: 50% 100%; opacity: 0;
+      background: linear-gradient(0deg, rgba(255,231,168,.30) 0%, rgba(242,198,109,.10) 50%, rgba(242,198,109,0) 90%);
+      clip-path: polygon(0 0, 100% 0, 56% 100%, 44% 100%); filter: blur(8px); mix-blend-mode: screen; }
+    #fi-beam-1 { left: 110px; } #fi-beam-2 { left: 520px; } #fi-beam-3 { right: 520px; } #fi-beam-4 { right: 110px; }
+    #fi-halo { position: absolute; left: 50%; top: 470px; width: 1700px; height: 600px; margin: -300px 0 0 -850px; opacity: 0;
+      background: radial-gradient(50% 50% at 50% 50%, rgba(242,198,109,.26), rgba(242,198,109,0) 70%); }
+    #fi-streak { position: absolute; left: 0; top: 478px; width: 1920px; height: 4px; transform-origin: 50% 50%;
+      background: linear-gradient(90deg, rgba(255,231,168,0), #FFE7A8 35%, #ffffff 50%, #FFE7A8 65%, rgba(255,231,168,0));
+      box-shadow: 0 0 30px rgba(255,231,168,.8); opacity: 0; }
+    #fi-top { position: absolute; top: 54px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 22px; font-size: 28px; font-weight: 500; color: rgba(255,255,255,.85); letter-spacing: .06em; opacity: 0; }
+    #fi-top img { width: 176px; height: 36px; }
+    #fi-top .bar { width: 2px; height: 28px; background: rgba(255,255,255,.4); }
+    #fi-en { position: absolute; top: 168px; left: 0; right: 0; text-align: center; font-size: 32px; font-weight: 700; letter-spacing: .8em; padding-left: .8em; color: #70D8D1; opacity: 0; }
+    #fi-name { position: absolute; top: 330px; left: 0; right: 0; text-align: center; font-size: 230px; font-weight: 900; line-height: 1.1; letter-spacing: .05em; white-space: nowrap; }
+    #fi-name .c { display: inline-block; opacity: 0;
+      background: linear-gradient(180deg, #FFF6D8 0%, #FFE7A8 32%, #F2C66D 64%, #C8913A 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 10px 46px rgba(242,198,109,.45)); }
+    #fi-sub { position: absolute; top: 640px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 26px; font-size: 36px; font-weight: 500; letter-spacing: .12em; color: rgba(255,255,255,.9); opacity: 0; }
+    #fi-sub .ln { width: 160px; height: 2px; background: linear-gradient(90deg, rgba(242,198,109,0), #F2C66D); }
+    #fi-sub .ln.r { background: linear-gradient(90deg, #F2C66D, rgba(242,198,109,0)); }
+    #fi-rays-wrap { position: absolute; left: 960px; top: 470px; width: 0; height: 0; }
+    #fi-rays { position: absolute; left: -1300px; top: -1300px; width: 2600px; height: 2600px; border-radius: 50%; opacity: 0;
+      background: repeating-conic-gradient(from 0deg, rgba(242,198,109,.14) 0deg 5deg, rgba(242,198,109,0) 5deg 15deg);
+      -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,.6) 25%, rgba(0,0,0,0) 55%);
+      mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,.6) 25%, rgba(0,0,0,0) 55%); }
+    #fi-flash { position: absolute; inset: 0; background: #03101a; }
+  </style>
+  <div id="root" data-composition-id="final-intro" data-width="1920" data-height="1080">
+    <div id="fi-rays-wrap"><div id="fi-rays"></div></div>
+    <div id="fi-halo"></div>
+    <div id="fi-beam-1" class="fi-beam"></div><div id="fi-beam-2" class="fi-beam"></div>
+    <div id="fi-beam-3" class="fi-beam"></div><div id="fi-beam-4" class="fi-beam"></div>
+    <canvas data-layout-ignore id="fi-dust" width="1920" height="1080"></canvas>
+    <div id="fi-top"><img src="assets/img/esun-logo-white.svg" alt="玉山金控" /><span class="bar"></span><span>2026 Agent 基金經理人</span></div>
+    <div id="fi-name"><span class="c">最</span><span class="c">終</span><span class="c">排</span><span class="c">名</span><span class="c">揭</span><span class="c">曉</span></div>
+    <div id="fi-streak"></div>
+    <div id="fi-sub"><span class="ln"></span>2026 Agent 基金經理人 · ETF Demo Day 模擬募資競賽<span class="ln r"></span></div>
+    <div id="fi-flash"></div>
+  </div>
+  <script>
+    (function () {
+      // 段落時間：進場 0–3，停留 3–7（4 秒循環）
+      const HOLD = 3, END = 7, W = 1920, H = 1080, P = 4;
+      let s = 20261220;
+      const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+      // 金色光塵往上飄（4 秒週期）
+      const dust = Array.from({ length: 110 }, () => ({ x: rnd() * W, y0: rnd(), k: 1 + Math.floor(rnd() * 2), r: 1.2 + rnd() * 3, ph: rnd(), a: 0.3 + rnd() * 0.6, gold: rnd() < 0.7 }));
+      const ctx = document.getElementById("fi-dust").getContext("2d");
+      function draw(t) {
+        const u = (t % P) / P, TAU = Math.PI * 2;
+        const A = Math.min(1, Math.max(0, (t - 1.2) / 1.2));
+        ctx.clearRect(0, 0, W, H);
+        for (const d of dust) {
+          const q = (d.y0 + u * d.k) % 1;
+          const y = H + 20 - q * (H + 40);
+          const tw = 0.5 + 0.5 * Math.sin(TAU * (u * 2 + d.ph));
+          ctx.beginPath();
+          ctx.arc(d.x + 16 * Math.sin(TAU * (u + d.ph)), y, d.r, 0, TAU);
+          ctx.fillStyle = d.gold ? `rgba(255,231,168,${d.a * tw * A})` : `rgba(112,216,209,${d.a * tw * A})`;
+          ctx.fill();
+        }
+      }
+      const tl = gsap.timeline({ paused: true });
+      const clock = { t: 0 };
+      tl.fromTo(clock, { t: 0 }, { t: END, duration: END, ease: "none", onUpdate: () => draw(clock.t) }, 0);
+      // 進場：上一段的慶祝畫面先收成暗場，一道金色光線劃開，主標題逐字重擊
+      tl.fromTo("#fi-flash", { opacity: 1 }, { opacity: 0, duration: 0.6, ease: "power1.out" }, 0.25);
+      tl.fromTo("#fi-streak", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.55, ease: "expo.out" }, 0.1);
+      tl.to("#fi-streak", { opacity: 0, scaleY: 6, duration: 0.5, ease: "power2.in" }, 0.65);
+      tl.fromTo("#fi-name .c", { opacity: 0, scale: 2, filter: "blur(20px) drop-shadow(0 10px 46px rgba(242,198,109,.45))" },
+        { opacity: 1, scale: 1, filter: "blur(0px) drop-shadow(0 10px 46px rgba(242,198,109,.45))", duration: 0.42, ease: "expo.out", stagger: 0.1 }, 0.5);
+      tl.fromTo("#fi-halo", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 1.0, ease: "power2.out" }, 0.6);
+      tl.fromTo("#fi-rays", { opacity: 0, scale: 0.5, rotation: -15 }, { opacity: 1, scale: 1, rotation: 0, duration: 2.4, ease: "expo.out" }, 0.6);
+      tl.fromTo("#fi-rays", { rotation: 0 }, { immediateRender: false, rotation: 30, duration: 4, ease: "none" }, HOLD);
+      tl.fromTo("#fi-sub", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 1.2);
+      tl.fromTo("#fi-top", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.out" }, 1.3);
+      tl.fromTo(".fi-beam", { opacity: 0, rotation: 0 }, { opacity: 1, duration: 0.8, ease: "power2.out", stagger: 0.08 }, 1.9);
+      // 停留 3–7（4 秒一圈）：探照燈左右交叉擺動、頒獎台光暈呼吸、光線劃過
+      tl.fromTo(["#fi-beam-1", "#fi-beam-3"], { rotation: 0 }, { immediateRender: false, rotation: 14, duration: 1, ease: "sine.out" }, HOLD);
+      tl.to(["#fi-beam-1", "#fi-beam-3"], { rotation: -14, duration: 2, ease: "sine.inOut" }, HOLD + 1);
+      tl.to(["#fi-beam-1", "#fi-beam-3"], { rotation: 0, duration: 1, ease: "sine.in" }, HOLD + 3);
+      tl.fromTo(["#fi-beam-2", "#fi-beam-4"], { rotation: 0 }, { immediateRender: false, rotation: -14, duration: 1, ease: "sine.out" }, HOLD);
+      tl.to(["#fi-beam-2", "#fi-beam-4"], { rotation: 14, duration: 2, ease: "sine.inOut" }, HOLD + 1);
+      tl.to(["#fi-beam-2", "#fi-beam-4"], { rotation: 0, duration: 1, ease: "sine.in" }, HOLD + 3);
+      tl.fromTo("#fi-halo", { opacity: 1 }, { immediateRender: false, opacity: 0.65, duration: 1, ease: "sine.inOut", yoyo: true, repeat: 3 }, HOLD);
+      tl.fromTo("#fi-streak", { opacity: 0, scaleX: 0, scaleY: 1 }, { immediateRender: false, opacity: 0.8, scaleX: 1, duration: 0.6, ease: "expo.out" }, HOLD + 1.2);
+      tl.to("#fi-streak", { opacity: 0, duration: 0.6, ease: "power1.in" }, HOLD + 1.8);
+      draw(0);
+      window.__timelines["final-intro"] = tl;
+    })();
+  </script>
+</template>

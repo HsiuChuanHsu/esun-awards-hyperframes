@@ -1,0 +1,165 @@
+<template>
+  <style>
+    @font-face { font-family: "Noto Sans TC"; src: url("assets/fonts/NotoSansTC-VF-subset.woff2") format("woff2"), url("assets/fonts/NotoSansTC-VF.ttf") format("truetype"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; font-family: "Noto Sans TC", sans-serif; color: #fff; overflow: hidden; }
+    #kr-rays-wrap { position: absolute; left: 960px; top: 500px; width: 0; height: 0; }
+    #kr-rays { position: absolute; left: -1300px; top: -1300px; width: 2600px; height: 2600px; border-radius: 50%;
+      background: repeating-conic-gradient(from 0deg, rgba(112,216,209,.16) 0deg 5deg, rgba(112,216,209,0) 5deg 15deg);
+      -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,.6) 25%, rgba(0,0,0,0) 55%);
+      mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,.6) 25%, rgba(0,0,0,0) 55%); }
+    #kr-halo { position: absolute; left: 960px; top: 500px; width: 1400px; height: 700px; margin: -350px 0 0 -700px;
+      background: radial-gradient(50% 50% at 50% 50%, rgba(242,198,109,.28), rgba(242,198,109,0) 70%); }
+    #kr-coins, #kr-confetti { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+    #kr-top { position: absolute; top: 54px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 22px; font-size: 28px; font-weight: 500; color: rgba(255,255,255,.85); letter-spacing: .06em; }
+    #kr-top img { width: 176px; height: 36px; }
+    #kr-top .bar { width: 2px; height: 28px; background: rgba(255,255,255,.4); }
+    #kr-crown { position: absolute; left: 912px; top: 138px; width: 96px; height: 70px; }
+    #kr-label { position: absolute; top: 222px; left: 0; right: 0; text-align: center; font-size: 40px; font-weight: 900; letter-spacing: .5em; padding-left: .5em;
+      background: linear-gradient(180deg, #FFE7A8, #F2C66D 50%, #C8913A); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    #kr-card { position: absolute; left: 210px; top: 318px; width: 1500px; height: 330px; border-radius: 40px; padding: 4px;
+      background: linear-gradient(120deg, #FFE7A8, #C8913A 30%, #F2C66D 55%, #00A19B 80%, #426FB1);
+      box-shadow: 0 30px 90px rgba(0,0,0,.45), 0 0 80px rgba(242,198,109,.25); }
+    #kr-card-in { position: relative; width: 100%; height: 100%; border-radius: 36px; overflow: hidden;
+      background: radial-gradient(90% 120% at 50% 0%, #0d3446 0%, #071c29 70%); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    #kr-glow { position: absolute; left: 50%; top: 45%; width: 1200px; height: 260px; margin: -130px 0 0 -600px;
+      background: radial-gradient(50% 50% at 50% 50%, rgba(242,198,109,.35), rgba(242,198,109,0) 70%); }
+    #kr-name { position: relative; font-weight: 900; line-height: 1.15; white-space: nowrap; letter-spacing: .03em;
+      background: linear-gradient(180deg, #FFF6D8 0%, #FFE7A8 30%, #F2C66D 62%, #C8913A 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    #kr-meta { position: relative; margin-top: 10px; font-size: 40px; font-weight: 500; letter-spacing: .12em; color: rgba(255,255,255,.88); }
+    #kr-ticket { position: absolute; left: 460px; top: 724px; width: 1000px; height: 196px; display: flex; filter: drop-shadow(0 20px 40px rgba(0,0,0,.4)); }
+    #kr-ticket .stub { width: 230px; height: 100%; border-radius: 26px 0 0 26px; background: linear-gradient(180deg, #F7D58A, #C8913A);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; color: #3d2a07; position: relative;
+      -webkit-mask: radial-gradient(circle 16px at 100% 0, transparent 15px, #000 16px) top / 100% 51% no-repeat, radial-gradient(circle 16px at 100% 100%, transparent 15px, #000 16px) bottom / 100% 51% no-repeat; }
+    #kr-ticket .stub b { font-size: 50px; font-weight: 900; letter-spacing: .2em; padding-left: .2em; line-height: 1.1; }
+    #kr-ticket .stub i { font-style: normal; font-size: 20px; font-weight: 700; letter-spacing: .12em; white-space: nowrap; margin-top: 6px; opacity: .8; }
+    #kr-ticket .main { position: relative; flex: 1; height: 100%; border-radius: 0 26px 26px 0; overflow: hidden;
+      background: linear-gradient(90deg, #00A19B, #426FB1); display: flex; align-items: center; justify-content: center;
+      -webkit-mask: radial-gradient(circle 16px at 0 0, transparent 15px, #000 16px) top / 100% 51% no-repeat, radial-gradient(circle 16px at 0 100%, transparent 15px, #000 16px) bottom / 100% 51% no-repeat; }
+    #kr-ticket .perf { z-index: 2; position: absolute; left: 230px; top: 22px; bottom: 22px; border-left: 4px dashed rgba(255,255,255,.55); }
+    #kr-prize { font-size: 72px; font-weight: 900; letter-spacing: .06em; text-shadow: 0 4px 18px rgba(0,0,0,.25); }
+    #kr-shine { position: absolute; top: 0; bottom: 0; left: 0; width: 220px; background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.45), rgba(255,255,255,0)); }
+    #kr-flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 60%, #ffffff 0%, #e9fffd 45%, #bfe9ff 100%); }
+  </style>
+  <div id="root" data-composition-id="fundking-reveal" data-width="1920" data-height="1080">
+    <div id="kr-halo"></div>
+    <div id="kr-rays-wrap"><div id="kr-rays"></div></div>
+    <canvas data-layout-ignore id="kr-coins" width="1920" height="1080"></canvas>
+    <div id="kr-top"><img src="assets/img/esun-logo-white.svg" alt="玉山金控" /><span class="bar"></span><span>2026 Agent 基金經理人</span></div>
+    <svg id="kr-crown" viewBox="0 0 132 96" aria-hidden="true">
+      <defs><linearGradient id="kr-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A8"/><stop offset=".5" stop-color="#F2C66D"/><stop offset="1" stop-color="#C8913A"/></linearGradient></defs>
+      <path d="M10 30 L38 56 L66 12 L94 56 L122 30 L112 80 L20 80 Z" fill="url(#kr-gold)"/>
+      <rect x="20" y="84" width="92" height="10" rx="4" fill="url(#kr-gold)"/>
+      <circle cx="10" cy="26" r="8" fill="#FFE7A8"/><circle cx="66" cy="9" r="9" fill="#FFE7A8"/><circle cx="122" cy="26" r="8" fill="#FFE7A8"/>
+    </svg>
+    <div id="kr-label">募資王獎得主</div>
+    <div id="kr-card"><div id="kr-card-in"><div id="kr-glow"></div><div id="kr-name" data-var-text="teamName">得獎隊伍名稱</div><div id="kr-meta" data-var-text="teamMeta">學生組</div></div></div>
+    <div id="kr-ticket"><div class="stub"><b>獎勵</b></div><div class="perf"></div><div class="main" data-layout-allow-overflow><div id="kr-prize" data-var-text="prize">新台幣 5,000 元禮券</div><div id="kr-shine"></div></div></div>
+    <canvas data-layout-ignore id="kr-confetti" width="1920" height="1080"></canvas>
+    <div id="kr-flash"></div>
+  </div>
+  <script>
+    (function () {
+      // 資料：改專案根目錄的 data.js（fundKing）
+      const d = (window.CEREMONY && window.CEREMONY.fundKing) || {};
+      const v = { teamName: d.team, teamMeta: d.group, prize: d.prize };
+      const name = v.teamName || document.getElementById("kr-name").textContent;
+      const nameEl = document.getElementById("kr-name");
+      nameEl.textContent = name;
+      if (v.teamMeta) document.getElementById("kr-meta").textContent = v.teamMeta;
+      if (v.prize) document.getElementById("kr-prize").textContent = v.prize;
+      // 依字數估算字級（中文 1 字寬、英數約 0.62 字寬），不量測 DOM，算圖結果固定
+      let units = 0;
+      for (const ch of name) units += /[⺀-鿿＀-￯]/.test(ch) ? 1.04 : 0.64;
+      nameEl.style.fontSize = Math.round(Math.min(150, 1360 / Math.max(units, 1))) + "px";
+
+      const W = 1920, H = 1080, P = 4;
+      let s = 5000;
+      const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+      const COLORS = ["#00A19B", "#70D8D1", "#9BC2FE", "#426FB1", "#F2C66D", "#FFE7A8", "#FFFFFF"];
+
+      // 彩帶雨（4 秒週期）
+      const rain = Array.from({ length: 150 }, () => ({
+        x: rnd() * W, y0: rnd(), k: 1 + Math.floor(rnd() * 2), sw: 10 + rnd() * 40, swk: 1 + Math.floor(rnd() * 2),
+        ph: rnd(), rot: (rnd() > 0.5 ? 1 : -1) * (1 + Math.floor(rnd() * 3)), flip: 1 + Math.floor(rnd() * 4),
+        w: 8 + rnd() * 10, h: 14 + rnd() * 12, c: COLORS[Math.floor(rnd() * COLORS.length)], strip: rnd() < 0.3,
+      }));
+      // 揭曉瞬間兩側禮炮
+      const burst = Array.from({ length: 220 }, (_, i) => {
+        const left = i % 2 === 0;
+        const ang = (left ? -1 : -1) * (Math.PI / 2) + (left ? 1 : -1) * (0.25 + rnd() * 0.55);
+        const sp = 1500 + rnd() * 1300;
+        return { x0: left ? -20 : W + 20, y0: H + 10, vx: Math.cos(ang) * sp * (left ? 1 : 1) * (left ? -1 : -1) * -1, vy: Math.sin(ang) * sp,
+          w: 9 + rnd() * 10, h: 14 + rnd() * 14, c: COLORS[Math.floor(rnd() * COLORS.length)], spin: (rnd() - 0.5) * 30, ph: rnd() * 6 };
+      });
+      burst.forEach((b, i) => { if (i % 2 === 1) b.vx = -Math.abs(b.vx); else b.vx = Math.abs(b.vx); });
+      // 募資金幣往上飄（4 秒週期）
+      const coins = Array.from({ length: 30 }, () => ({ x: 120 + rnd() * (W - 240), y0: rnd(), sz: 16 + rnd() * 18, ph: rnd(), spin: 1 + Math.floor(rnd() * 2) }));
+
+      const cf = document.getElementById("kr-confetti").getContext("2d");
+      const hc = document.getElementById("kr-coins").getContext("2d");
+      function coin(ctx, x, y, r, sx, a) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(Math.max(0.12, Math.abs(sx)), 1); ctx.globalAlpha = a;
+        const g = ctx.createLinearGradient(0, -r, 0, r); g.addColorStop(0, "#FFE7A8"); g.addColorStop(0.55, "#F2C66D"); g.addColorStop(1, "#C8913A");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(122,82,20,.55)"; ctx.lineWidth = Math.max(1.5, r * 0.1); ctx.beginPath(); ctx.arc(0, 0, r * 0.74, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = "rgba(110,72,14,.8)"; ctx.font = `900 ${Math.round(r * 1.1)}px "Noto Sans TC"`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("$", 0, r * 0.06);
+        ctx.restore();
+      }
+      function draw(t) {
+        const u = (t % P) / P, TAU = Math.PI * 2;
+        cf.clearRect(0, 0, W, H); hc.clearRect(0, 0, W, H);
+        const rainA = Math.min(1, Math.max(0, (t - 0.3) / 1.6));
+        for (const p of rain) {
+          const q = (p.y0 + u * p.k) % 1;
+          const y = -60 + q * (H + 120);
+          const x = p.x + p.sw * Math.sin(TAU * (u * p.swk + p.ph));
+          cf.save(); cf.translate(x, y); cf.rotate(TAU * (u * p.rot + p.ph));
+          cf.scale(1, Math.cos(TAU * (u * p.flip + p.ph)));
+          cf.globalAlpha = rainA * 0.9; cf.fillStyle = p.c;
+          if (p.strip) cf.fillRect(-2, -p.h, 4, p.h * 2); else cf.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          cf.restore();
+        }
+        if (t < 2.5) {
+          const bt = Math.max(0, t - 0.05);
+          const fade = t < 1.8 ? 1 : Math.max(0, (2.45 - t) / 0.65);
+          for (const b of burst) {
+            const drag = (1 - Math.exp(-2.2 * bt)) / 2.2;
+            const x = b.x0 + b.vx * drag;
+            const y = b.y0 + b.vy * drag + 520 * bt * bt;
+            cf.save(); cf.translate(x, y); cf.rotate(b.ph + b.spin * bt * 0.3);
+            cf.scale(1, Math.cos(b.ph + bt * 9));
+            cf.globalAlpha = fade; cf.fillStyle = b.c; cf.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+            cf.restore();
+          }
+        }
+        const hA = Math.min(1, Math.max(0, (t - 0.8) / 1.2));
+        for (const c of coins) {
+          const q = (c.y0 + u) % 1;
+          const y = H + 40 - q * (H + 120);
+          coin(hc, c.x + 22 * Math.sin(TAU * (u + c.ph)), y, c.sz, Math.cos(TAU * (u * c.spin + c.ph)), Math.sin(q * Math.PI) * 0.75 * hA);
+        }
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      const clock = { t: 0 };
+      tl.fromTo(clock, { t: 0 }, { t: 14.5, duration: 14.5, ease: "none", onUpdate: () => draw(clock.t) }, 0);
+      // 進場 0–2.5 秒
+      tl.fromTo("#kr-flash", { opacity: 1 }, { opacity: 0, duration: 0.8, ease: "power2.out" }, 0);
+      tl.fromTo("#kr-rays", { opacity: 0, scale: 0.4, rotation: -20 }, { opacity: 1, scale: 1, rotation: 0, duration: 2.45, ease: "expo.out" }, 0.05);
+      tl.fromTo("#kr-halo", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.out" }, 0.1);
+      tl.fromTo("#kr-card", { opacity: 0, rotationX: -80, scale: 0.7, y: 120 }, { opacity: 1, rotationX: 0, scale: 1, y: 0, duration: 0.9, ease: "back.out(1.3)" }, 0.12);
+      tl.fromTo("#kr-name", { scale: 1.25, filter: "blur(14px)" }, { scale: 1, filter: "blur(0px)", duration: 0.6, ease: "expo.out" }, 0.3);
+      tl.fromTo("#kr-crown", { opacity: 0, y: -70, rotation: -15 }, { opacity: 1, y: 0, rotation: 0, duration: 0.8, ease: "back.out(2.2)" }, 0.55);
+      tl.fromTo("#kr-label", { opacity: 0, scaleX: 1.35, filter: "blur(6px)" }, { opacity: 1, scaleX: 1, filter: "blur(0px)", duration: 0.8, ease: "expo.out" }, 0.6);
+      tl.fromTo("#kr-meta", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.85);
+      tl.fromTo("#kr-ticket", { opacity: 0, y: 90, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "expo.out" }, 1.15);
+      tl.fromTo("#kr-top", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.out" }, 1.6);
+      // 停留 2.5–14.5 秒（12 秒一圈，所有循環都是 4 秒或其因數）：光芒轉動、名字光暈呼吸、禮券掃光
+      tl.fromTo("#kr-rays", { rotation: 0 }, { rotation: 45, immediateRender: false, duration: 12, ease: "none" }, 2.5);
+      tl.fromTo("#kr-glow", { opacity: 0.5 }, { opacity: 1, duration: 1, ease: "sine.inOut", yoyo: true, repeat: 11 }, 2.5);
+      for (let k = 0; k < 3; k++) tl.fromTo("#kr-shine", { x: -260 }, { x: 1000, immediateRender: k === 0, duration: 1.1, ease: "power2.inOut" }, 2.9 + 4 * k);
+      draw(0);
+      window.__timelines["fundking-reveal"] = tl;
+    })();
+  </script>
+</template>

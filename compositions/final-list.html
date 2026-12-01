@@ -1,0 +1,77 @@
+<template>
+  <style>
+    @font-face { font-family: "Noto Sans TC"; src: url("assets/fonts/NotoSansTC-VF-subset.woff2") format("woff2"), url("assets/fonts/NotoSansTC-VF.ttf") format("truetype"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; font-family: "Noto Sans TC", sans-serif; color: #fff; overflow: hidden; }
+    #fl-top { position: absolute; top: 54px; right: 120px; display: flex; align-items: center; gap: 22px; font-size: 28px; font-weight: 500; color: rgba(255,255,255,.85); letter-spacing: .06em; }
+    #fl-top img { width: 176px; height: 36px; }
+    #fl-top .bar { width: 2px; height: 28px; background: rgba(255,255,255,.4); }
+    #fl-head { position: absolute; left: 120px; top: 44px; }
+    #fl-title { font-size: 84px; font-weight: 900; line-height: 1.15; letter-spacing: .08em; white-space: nowrap;
+      background: linear-gradient(180deg, #FFF6D8 0%, #FFE7A8 35%, #F2C66D 70%, #C8913A 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 6px 30px rgba(242,198,109,.35)); }
+    #fl-sub { margin-top: 2px; font-size: 30px; font-weight: 500; letter-spacing: .08em; color: rgba(255,255,255,.82); }
+    .fl-col { position: absolute; top: 236px; width: 820px; }
+    #fl-c1 { left: 120px; } #fl-c2 { left: 980px; }
+    .fl-row { position: relative; height: 112px; margin-bottom: 16px; border-radius: 20px; padding: 2px; background: rgba(112,216,209,.18); }
+    .fl-in { position: relative; height: 100%; border-radius: 18px; overflow: hidden; display: flex; align-items: center;
+      background: linear-gradient(90deg, rgba(7,28,41,.95), rgba(7,28,41,.75)); }
+    .fl-rk { width: 150px; height: 100%; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 28px; font-weight: 700; color: rgba(255,255,255,.75);
+      border-right: 1px solid rgba(255,255,255,.08); }
+    .fl-rk b { font-size: 56px; font-weight: 900; color: #fff; line-height: 1; }
+    .fl-tx { flex: 1; padding: 0 30px; min-width: 0; }
+    .fl-name { font-size: 44px; font-weight: 900; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fl-meta { font-size: 28px; font-weight: 500; color: rgba(255,255,255,.72); letter-spacing: .06em; white-space: nowrap; }
+    .fl-medal { position: absolute; right: 26px; top: 50%; margin-top: -32px; height: 64px; padding: 0 22px; border-radius: 32px; display: flex; align-items: center;
+      font-size: 32px; font-weight: 900; letter-spacing: .2em; padding-left: 28px; color: #3d2a07; }
+    .fl-shine { position: absolute; top: 0; bottom: 0; left: 0; width: 200px; background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.28), rgba(255,255,255,0)); }
+    .m1 { background: linear-gradient(120deg, #FFE7A8, #C8913A 35%, #F2C66D 65%, #FFF6D8); box-shadow: 0 0 40px rgba(242,198,109,.35); }
+    .m2 { background: linear-gradient(120deg, #FFFFFF, #C9D2DE 35%, #F2F5FA 65%, #8E9AAB); box-shadow: 0 0 34px rgba(220,230,245,.25); }
+    .m3 { background: linear-gradient(120deg, #FFE9D6, #D98E58 35%, #F3C49C 65%, #9A5B2E); box-shadow: 0 0 34px rgba(224,150,95,.25); }
+    .m1 .fl-rk b, .m1 .fl-name { color: #FFE7A8; }
+    .m2 .fl-rk b, .m2 .fl-name { color: #F2F5FA; }
+    .m3 .fl-rk b, .m3 .fl-name { color: #F3C49C; }
+    .fl-medal.g1 { background: linear-gradient(180deg, #FFE7A8, #C8913A); }
+    .fl-medal.g2 { background: linear-gradient(180deg, #F2F5FA, #9AA6B6); color: #232a33; }
+    .fl-medal.g3 { background: linear-gradient(180deg, #F3C49C, #9A5B2E); color: #2e1606; }
+    .fl-medal.g4 { background: rgba(112,216,209,.18); color: #70D8D1; border: 2px solid rgba(112,216,209,.6); }
+  </style>
+  <div id="root" data-composition-id="final-list" data-width="1920" data-height="1080">
+    <div id="fl-head"><div id="fl-title">最終排名</div><div id="fl-sub">2026 Agent 基金經理人 · ETF Demo Day 模擬募資競賽 第 1～12 名</div></div>
+    <div id="fl-top"><img src="assets/img/esun-logo-white.svg" alt="玉山金控" /><span class="bar"></span><span>2026 Agent 基金經理人</span></div>
+    <div id="fl-c1" class="fl-col"></div>
+    <div id="fl-c2" class="fl-col"></div>
+  </div>
+  <script>
+    (function () {
+      // 資料：改專案根目錄的 data.js（final）
+      const FINAL = (window.CEREMONY && window.CEREMONY.final) || [];
+      const NUM = ["一", "二", "三", "四", "五", "六"];
+      const MEDAL = {};
+      const esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+      for (let i = 0; i < 12; i++) {
+        const rk = i + 1, tm = FINAL[i] || { team: "第" + rk + "名隊伍名稱", group: "" };
+        const row = document.createElement("div");
+        row.className = "fl-row" + (rk <= 3 ? " m" + rk : "");
+        row.id = "fl-r" + rk;
+        const md = MEDAL[rk];
+        row.innerHTML = '<div class="fl-in"><div class="fl-rk">第<b>' + rk + '</b>名</div><div class="fl-tx" style="padding-right:' + (md ? 220 : 30) + 'px"><div class="fl-name">' + esc(tm.team) + '</div><div class="fl-meta">' + esc(tm.group || "") + '</div></div>' +
+          (md ? '<div class="fl-medal ' + md[0] + '">' + md[1] + '</div>' : '') + (rk <= 3 ? '<div class="fl-shine"></div>' : '') + '</div>';
+        document.getElementById(rk <= 6 ? "fl-c1" : "fl-c2").appendChild(row);
+      }
+      // 進場 0–3，停留 3–11（8 秒，4 秒一圈）
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#fl-head", { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.7, ease: "expo.out" }, 0.1);
+      tl.fromTo("#fl-top", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.out" }, 0.3);
+      // 第 12 名到第 1 名依序出現，前三名最後登場
+      for (let rk = 12; rk >= 1; rk--) {
+        const at = 0.5 + (12 - rk) * 0.16 + (rk <= 3 ? 0.25 : 0);
+        tl.fromTo("#fl-r" + rk, { opacity: 0, x: rk <= 6 ? -80 : 80, scale: rk <= 3 ? 1.08 : 1 }, { opacity: 1, x: 0, scale: 1, duration: 0.55, ease: rk <= 3 ? "back.out(2)" : "power3.out" }, at);
+      }
+      for (let k = 0; k < 2; k++) {
+        for (let rk = 1; rk <= 3; rk++) tl.fromTo("#fl-r" + rk + " .fl-shine", { x: -240 }, { x: 900, immediateRender: k === 0, duration: 1.0, ease: "power2.inOut" }, 3.4 + 4 * k + (rk - 1) * 0.15);
+      }
+      tl.fromTo("#fl-r1", { boxShadow: "0 0 40px rgba(242,198,109,.35)" }, { boxShadow: "0 0 70px rgba(242,198,109,.7)", duration: 1, ease: "sine.inOut", yoyo: true, repeat: 7 }, 3);
+      window.__timelines["final-list"] = tl;
+    })();
+  </script>
+</template>

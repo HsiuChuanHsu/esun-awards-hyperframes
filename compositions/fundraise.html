@@ -1,0 +1,215 @@
+<template>
+  <style>
+    @font-face { font-family: "Noto Sans TC"; src: url("assets/fonts/NotoSansTC-VF-subset.woff2") format("woff2"), url("assets/fonts/NotoSansTC-VF.ttf") format("truetype"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; font-family: "Noto Sans TC", sans-serif; color: #fff; overflow: hidden; }
+    #fr-head { position: absolute; left: 120px; top: 72px; }
+    #fr-en { font-size: 28px; font-weight: 700; letter-spacing: .5em; color: #70D8D1; }
+    #fr-title { margin-top: 2px; font-size: 84px; font-weight: 900; line-height: 1.15; letter-spacing: .06em; white-space: nowrap;
+      background: linear-gradient(180deg, #FFFFFF 0%, #DDF7F5 45%, #70D8D1 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 6px 30px rgba(0,161,155,.4)); }
+    #fr-sub { margin-top: 4px; font-size: 28px; font-weight: 500; letter-spacing: .08em; color: rgba(255,255,255,.82); }
+    #fr-top { position: absolute; right: 120px; top: 66px; display: flex; align-items: center; gap: 22px; font-size: 28px; font-weight: 500; color: rgba(255,255,255,.85); letter-spacing: .06em; }
+    #fr-top img { width: 176px; height: 36px; }
+    #fr-top .bar { width: 2px; height: 28px; background: rgba(255,255,255,.4); }
+    #fr-soon { position: absolute; right: 120px; top: 150px; display: flex; align-items: center; height: 64px; padding: 0 30px 0 36px; border-radius: 32px;
+      border: 2px solid rgba(242,198,109,.8); background: rgba(60,40,8,.45); box-shadow: 0 0 30px rgba(242,198,109,.25);
+      font-size: 30px; font-weight: 700; letter-spacing: .3em; color: #FFE7A8; }
+    #fr-soon .d { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #FFE7A8; margin-left: 10px; opacity: .25; }
+
+    #fr-list { position: absolute; left: 120px; right: 120px; top: 268px; }
+    .fr-row { position: relative; height: 56px; margin-bottom: 7px; display: flex; align-items: center; border-radius: 14px;
+      background: linear-gradient(90deg, rgba(7,28,41,.85), rgba(7,28,41,.55)); border: 1px solid rgba(112,216,209,.16); }
+    .fr-glow { position: absolute; inset: -2px; border-radius: 15px; border: 3px solid #F2C66D; opacity: 0;
+      box-shadow: 0 0 40px rgba(242,198,109,.55), inset 0 0 30px rgba(242,198,109,.18); }
+    .fr-rank { width: 190px; padding-left: 28px; display: flex; align-items: baseline; gap: 8px; font-size: 28px; font-weight: 700; color: rgba(255,255,255,.75); }
+    .fr-rank b { font-size: 40px; font-weight: 900; color: #fff; min-width: 46px; text-align: center; line-height: 1; }
+    .fr-track { position: relative; width: 1010px; height: 26px; border-radius: 13px; background: rgba(255,255,255,.07); overflow: hidden; }
+    .fr-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 1010px; border-radius: 13px; overflow: hidden; transform-origin: 0 50%;
+      background: linear-gradient(90deg, #00A19B, #426FB1 70%, #9BC2FE); }
+    .fr-gold { position: absolute; inset: 0; border-radius: 13px; opacity: 0; background: linear-gradient(90deg, #C8913A, #F2C66D 60%, #FFE7A8); }
+    .fr-sheen { position: absolute; top: 0; bottom: 0; left: 0; width: 180px; opacity: 0;
+      background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.75), rgba(255,255,255,0)); }
+    .fr-head { position: absolute; top: 7px; width: 42px; height: 42px; margin-left: -21px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(155,194,254,.6) 35%, rgba(155,194,254,0) 70%); }
+    .fr-amt { flex: 1; padding-right: 30px; text-align: right; font-size: 44px; font-weight: 800; letter-spacing: .02em; line-height: 1;
+      font-variant-numeric: tabular-nums; white-space: nowrap; color: #DDF7F5; transform-origin: 100% 50%; }
+    .fr-amt.done { color: #fff; }
+    .fr-amt .u { margin-left: 10px; font-size: 30px; font-weight: 700; color: rgba(221,247,245,.8); }
+    #fr-r1 .fr-amt.done { color: #FFE7A8; text-shadow: 0 0 24px rgba(242,198,109,.6); }
+    /* ── 募資王（懸念）：第 1 名金額置中放大，暫不揭曉隊伍 ── */
+    #fk-stage { position: absolute; inset: 0; }
+    .fk-beam { position: absolute; top: -140px; width: 560px; height: 1500px; transform-origin: 50% 0%; opacity: 0;
+      background: linear-gradient(180deg, rgba(255,231,168,.26) 0%, rgba(242,198,109,.08) 55%, rgba(242,198,109,0) 85%);
+      clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); filter: blur(6px); mix-blend-mode: screen; }
+    #fk-beam-l { left: 160px; }
+    #fk-beam-r { right: 160px; }
+    #fk-halo { position: absolute; left: 50%; top: 585px; width: 1600px; height: 520px; margin: -260px 0 0 -800px; opacity: 0;
+      background: radial-gradient(50% 50% at 50% 50%, rgba(242,198,109,.30), rgba(242,198,109,0) 70%); }
+    #fk-crown { position: absolute; left: 912px; top: 120px; width: 96px; height: 70px; opacity: 0; }
+    #fk-en { position: absolute; top: 190px; left: 0; right: 0; text-align: center; font-size: 28px; font-weight: 700; letter-spacing: .6em; padding-left: .6em; color: #70D8D1; opacity: 0; }
+    #fk-name { position: absolute; top: 212px; left: 0; right: 0; text-align: center; font-size: 170px; font-weight: 900; line-height: 1.1; letter-spacing: .04em; white-space: nowrap; }
+    #fk-name .c { display: inline-block; opacity: 0;
+      background: linear-gradient(180deg, #FFFFFF 0%, #DDF7F5 38%, #70D8D1 72%, #9BC2FE 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 8px 40px rgba(0,161,155,.45)); }
+    #fk-label { position: absolute; top: 444px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 22px; opacity: 0;
+      font-size: 34px; font-weight: 700; letter-spacing: .3em; color: #FFE7A8; }
+    #fk-label .ln { width: 120px; height: 2px; background: linear-gradient(90deg, rgba(242,198,109,0), #F2C66D); }
+    #fk-label .ln.r { background: linear-gradient(90deg, #F2C66D, rgba(242,198,109,0)); }
+    #fk-amt { position: absolute; top: 488px; left: 0; right: 0; text-align: center; font-size: 176px; font-weight: 900; line-height: 1.12; letter-spacing: .01em;
+      font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0;
+      background: linear-gradient(180deg, #FFF6D8 0%, #FFE7A8 30%, #F2C66D 62%, #C8913A 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 10px 50px rgba(242,198,109,.45)); }
+    #fk-card { position: absolute; left: 510px; top: 738px; width: 900px; height: 128px; border-radius: 28px; padding: 3px; opacity: 0;
+      background: linear-gradient(90deg, #C8913A, #FFE7A8, #F2C66D); box-shadow: 0 0 60px rgba(242,198,109,.3); }
+    #fk-card-in { position: relative; width: 100%; height: 100%; border-radius: 25px; background: #071c29; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; gap: 26px; }
+    #fk-card-in .q { font-size: 76px; font-weight: 900; color: rgba(255,231,168,.9); line-height: 1; }
+    #fk-scan { position: absolute; top: 0; bottom: 0; left: 0; width: 260px;
+      background: linear-gradient(90deg, rgba(242,198,109,0), rgba(242,198,109,.35), rgba(242,198,109,0)); }
+    #fk-soon { position: absolute; top: 900px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 6px; opacity: 0;
+      font-size: 34px; font-weight: 700; letter-spacing: .5em; color: #70D8D1; }
+    #fk-soon .d { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #70D8D1; margin-left: 14px; opacity: .25; }
+  </style>
+  <div id="root" data-composition-id="fundraise" data-width="1920" data-height="1080">
+    <div id="fr-head">
+      <div id="fr-title">募資金額排行</div>
+      <div id="fr-sub">ETF Demo Day 模擬募資 · 第 1～12 名</div>
+    </div>
+    <div id="fr-top"><img src="assets/img/esun-logo-white.svg" alt="玉山金控" /><span class="bar"></span><span>2026 Agent 基金經理人</span></div>
+    <div id="fr-soon">募資王即將揭曉<span class="d"></span><span class="d"></span><span class="d"></span></div>
+    <div id="fr-list"></div>
+    <div id="fk-stage">
+      <div id="fk-halo"></div>
+      <div id="fk-beam-l" class="fk-beam"></div>
+      <div id="fk-beam-r" class="fk-beam"></div>
+      <svg id="fk-crown" viewBox="0 0 132 96" aria-hidden="true">
+        <defs><linearGradient id="fk-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A8"/><stop offset=".5" stop-color="#F2C66D"/><stop offset="1" stop-color="#C8913A"/></linearGradient></defs>
+        <path d="M10 30 L38 56 L66 12 L94 56 L122 30 L112 80 L20 80 Z" fill="url(#fk-gold)"/>
+        <rect x="20" y="84" width="92" height="10" rx="4" fill="url(#fk-gold)"/>
+        <circle cx="10" cy="26" r="8" fill="#FFE7A8"/><circle cx="66" cy="9" r="9" fill="#FFE7A8"/><circle cx="122" cy="26" r="8" fill="#FFE7A8"/>
+      </svg>
+      <div id="fk-name"><span class="c">募</span><span class="c">資</span><span class="c">王</span><span class="c">獎</span></div>
+      <div id="fk-label"><span class="ln"></span>募資金額 第 1 名<span class="ln r"></span></div>
+      <div id="fk-amt">$0</div>
+      <div id="fk-card"><div id="fk-card-in" data-layout-allow-overflow><span class="q">？</span><span class="q">？</span><span class="q">？</span><div id="fk-scan"></div></div></div>
+      <div id="fk-soon">得主即將揭曉<span class="d"></span><span class="d"></span><span class="d"></span></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      // ── 資料：改專案根目錄的 data.js（fundraising.amounts，單位：元）──
+      const MODE = "yi"; // 募資金額只顯示「xx.xx 億」版本
+      const F = (window.CEREMONY && window.CEREMONY.fundraising) || {};
+      const prefix = F.prefix != null ? F.prefix : "$";
+      const amounts = (F.amounts || [4865000000, 4312000000, 3978000000, 3456000000, 3120000000, 2874000000, 2531000000, 2268000000, 1945000000, 1683000000, 1327000000, 1032000000]).map((x) => Number(x) || 0);
+      while (amounts.length < 12) amounts.push(0);
+      amounts.length = 12;
+      const MAX = Math.max(1, ...amounts);
+      const fmtFull = (n) => prefix + Math.round(n).toLocaleString("en-US");
+      const fmt = MODE === "yi" ? (n) => (n / 1e8).toFixed(2) : fmtFull;
+      if (MODE === "yi") document.getElementById("fr-sub").textContent = "ETF Demo Day 模擬募資 · 第 1～12 名（單位：億元）";
+
+      // ── 時間表（段落內秒數；改這裡要一起改 scripts/gen-count-audio.py 和 index.html）──
+      const COUNT_START = 1.8;                         // 所有名次同時從 $0 起跑
+      const LOCK = [10.0];                             // LOCK[i] = 第 i+1 名停下的時間
+      for (let k = 1; k < 12; k++) LOCK.push(3.4 + 0.5 * (11 - k)); // 第 12 名 3.4 秒先停，每 0.5 秒往上一名，第 2 名 8.4 秒
+      const HOLD = 10.5, END = 14.5;                   // 停留 10.5–14.5（4 秒循環）
+      const K0 = 14.5, KHOLD = 17, KEND = 21;          // 募資王懸念：進場 14.5–17，停留 17–21（4 秒循環）
+      const TRACK = 1010;
+
+      const list = document.getElementById("fr-list");
+      const rows = amounts.map((a, i) => {
+        const row = document.createElement("div");
+        row.className = "fr-row"; row.id = "fr-r" + (i + 1);
+        row.innerHTML = '<div class="fr-glow"></div><div class="fr-rank">第<b>' + (i + 1) + '</b>名</div>' +
+          '<div class="fr-track"><div class="fr-fill" data-layout-allow-overflow><div class="fr-gold"></div><div class="fr-sheen"></div></div></div>' +
+          '<div class="fr-head"></div><div class="fr-amt"><span class="n">' + fmt(0) + '</span>' + (MODE === "yi" ? '<span class="u">億</span>' : '') + '</div>';
+        list.appendChild(row);
+        return { row, fill: row.querySelector(".fr-fill"), head: row.querySelector(".fr-head"), amt: row.querySelector(".fr-amt"), num: row.querySelector(".fr-amt .n"), a, lock: LOCK[i] };
+      });
+      const easeOut = (x) => 1 - Math.pow(1 - x, 2.4);
+
+      function draw(t) {
+        for (const r of rows) {
+          const p = Math.max(0, Math.min(1, (t - COUNT_START) / (r.lock - COUNT_START)));
+          const val = r.a * easeOut(p);
+          const w = Math.max(0.0001, val / MAX);
+          r.fill.style.transform = "scaleX(" + w + ")";
+          r.head.style.left = 190 + w * TRACK + "px";
+          r.head.style.opacity = p > 0 && p < 1 ? 1 : 0;
+          r.num.textContent = fmt(p >= 1 ? r.a : val);
+          r.amt.classList.toggle("done", p >= 1);
+        }
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      const clock = { t: 0 };
+      tl.fromTo(clock, { t: 0 }, { t: KEND, duration: KEND, ease: "none", onUpdate: () => draw(clock.t) }, 0);
+
+      // 進場 0–1.6：標題、名次列依序滑入（金額 $0）
+      tl.fromTo("#fr-title", { opacity: 0, scale: 1.25, filter: "blur(14px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.6, ease: "expo.out" }, 0.15);
+      tl.fromTo("#fr-sub", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" }, 0.45);
+      tl.fromTo("#fr-top", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.out" }, 0.3);
+      tl.fromTo(".fr-row", { opacity: 0, x: -120 }, { opacity: 1, x: 0, duration: 0.55, ease: "power3.out", stagger: 0.06 }, 0.5);
+
+      // 每一名停下：金額彈一下＋掃光（第 12 名先停，第 1 名最後）
+      rows.forEach((r, i) => {
+        if (i === 0) return;
+        tl.fromTo(r.amt, { scale: 1.22 }, { scale: 1, immediateRender: false, duration: 0.45, ease: "back.out(3)" }, r.lock);
+        tl.fromTo(r.row.querySelector(".fr-sheen"), { opacity: 1, x: -200 }, { opacity: 1, x: 1100, immediateRender: false, duration: 0.5, ease: "power2.out" }, r.lock);
+        tl.set(r.row.querySelector(".fr-sheen"), { opacity: 0 }, r.lock + 0.5);
+      });
+      // 第 2～12 名都停下後，第 1 名獨自衝刺；其他名次稍微變暗
+      tl.fromTo(rows.slice(1).map((r) => r.row), { filter: "brightness(1) saturate(1)" }, { filter: "brightness(0.5) saturate(0.6)", immediateRender: false, duration: 0.8, ease: "power2.inOut" }, 8.8);
+      tl.fromTo("#fr-r1", { scale: 1 }, { scale: 1.02, immediateRender: false, duration: 1.2, ease: "power2.out" }, 8.6);
+      // 第 1 名停下（10.0）：金色、外框發光、金額重擊
+      const r1 = rows[0];
+      tl.fromTo(r1.amt, { scale: 1.45 }, { scale: 1, immediateRender: false, duration: 0.5, ease: "back.out(2.5)" }, r1.lock);
+      tl.fromTo("#fr-r1 .fr-gold", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, r1.lock);
+      tl.fromTo("#fr-r1 .fr-glow", { opacity: 0 }, { opacity: 0.6, duration: 0.5, ease: "power2.out" }, r1.lock);
+      tl.fromTo("#fr-r1 .fr-sheen", { opacity: 1, x: -200 }, { opacity: 1, x: 1100, immediateRender: false, duration: 0.5, ease: "power2.out" }, r1.lock);
+      tl.set("#fr-r1 .fr-sheen", { opacity: 0 }, r1.lock + 0.5);
+      tl.fromTo("#fr-soon", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out" }, 10.1);
+
+      // 停留 10.5–14.5（4 秒一圈）：第 1 名外框呼吸、掃光、點點跳動
+      tl.fromTo("#fr-r1 .fr-glow", { opacity: 0.6 }, { opacity: 1, immediateRender: false, duration: 1, ease: "sine.inOut", yoyo: true, repeat: 3 }, HOLD);
+      tl.fromTo("#fr-r1 .fr-sheen", { opacity: 1, x: -200 }, { opacity: 1, x: 1100, immediateRender: false, duration: 1.1, ease: "power2.inOut" }, HOLD + 0.8);
+      tl.set("#fr-r1 .fr-sheen", { opacity: 0 }, HOLD + 1.9);
+      for (let k = 0; k < 4; k++) {
+        tl.fromTo("#fr-soon .d", { opacity: 0.25 }, { opacity: 1, immediateRender: false, duration: 0.18, stagger: 0.18, ease: "none" }, HOLD + k);
+        tl.to("#fr-soon .d", { opacity: 0.25, duration: 0.3, ease: "none" }, HOLD + k + 0.6);
+      }
+      draw(0);
+      document.getElementById("fk-amt").textContent = fmtFull(amounts[0]);
+
+      // ══ 募資王（懸念）14.5–21：其他名次退場，第 1 名金額放大置中，隊名先不揭曉 ══
+      tl.fromTo(rows.slice(1).map((r) => r.row), { opacity: 1, y: 0 }, { immediateRender: false, opacity: 0, y: 50, duration: 0.45, ease: "power2.in", stagger: 0.025 }, K0);
+      tl.fromTo("#fr-r1", { opacity: 1, y: 0, scale: 1.02 }, { immediateRender: false, opacity: 0, y: 260, scale: 1.12, duration: 0.6, ease: "power3.in" }, K0 + 0.1);
+      tl.fromTo(["#fr-head", "#fr-soon"], { opacity: 1 }, { immediateRender: false, opacity: 0, duration: 0.4, ease: "power1.in" }, K0);
+      tl.fromTo("#fk-beam-l", { rotation: 40, opacity: 0 }, { rotation: -14, opacity: 1, duration: 1.2, ease: "power3.out" }, K0 + 0.4);
+      tl.fromTo("#fk-beam-r", { rotation: -40, opacity: 0 }, { rotation: 14, opacity: 1, duration: 1.2, ease: "power3.out" }, K0 + 0.4);
+      tl.fromTo("#fk-name .c", { opacity: 0, scale: 1.9, filter: "blur(18px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.42, ease: "expo.out", stagger: 0.12 }, K0 + 0.7);
+      tl.fromTo("#fk-crown", { opacity: 0, y: -60, rotation: -12 }, { opacity: 1, y: 0, rotation: 0, duration: 0.8, ease: "back.out(2)" }, K0 + 1.1);
+      tl.fromTo("#fk-label", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, K0 + 1.3);
+      tl.fromTo("#fk-halo", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.8, ease: "power2.out" }, K0 + 1.45);
+      tl.fromTo("#fk-amt", { opacity: 0, scale: 1.6, filter: "blur(20px) drop-shadow(0 10px 50px rgba(242,198,109,.45))" },
+        { opacity: 1, scale: 1, filter: "blur(0px) drop-shadow(0 10px 50px rgba(242,198,109,.45))", duration: 0.5, ease: "expo.out" }, K0 + 1.5);
+      tl.fromTo("#fk-card", { opacity: 0, scaleX: 0.2 }, { opacity: 1, scaleX: 1, duration: 0.7, ease: "power4.out" }, K0 + 1.85);
+      tl.fromTo("#fk-soon", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.out" }, K0 + 2.1);
+      // 停留 17–21（4 秒一圈）：卡片心跳、掃描光、金額光暈呼吸、燈光擺動、點點跳動
+      for (let k = 0; k < 4; k++) {
+        const at = KHOLD + k;
+        tl.fromTo("#fk-card", { scale: 1 }, { immediateRender: false, scale: 1.035, duration: 0.12, ease: "power2.out" }, at);
+        tl.to("#fk-card", { scale: 1, duration: 0.38, ease: "power2.in" }, at + 0.12);
+        tl.fromTo("#fk-soon .d", { opacity: 0.25 }, { immediateRender: false, opacity: 1, duration: 0.18, stagger: 0.18, ease: "none" }, at);
+        tl.to("#fk-soon .d", { opacity: 0.25, duration: 0.3, ease: "none" }, at + 0.6);
+      }
+      tl.fromTo("#fk-scan", { x: -280 }, { x: 920, duration: 2, ease: "power1.inOut", repeat: 1 }, KHOLD);
+      tl.fromTo("#fk-halo", { opacity: 1 }, { immediateRender: false, opacity: 0.6, duration: 1, ease: "sine.inOut", yoyo: true, repeat: 3 }, KHOLD);
+      tl.fromTo("#fk-beam-l", { rotation: -14 }, { immediateRender: false, rotation: -4, duration: 2, ease: "sine.inOut", yoyo: true, repeat: 1 }, KHOLD);
+      tl.fromTo("#fk-beam-r", { rotation: 14 }, { immediateRender: false, rotation: 4, duration: 2, ease: "sine.inOut", yoyo: true, repeat: 1 }, KHOLD);
+      window.__timelines["fundraise"] = tl;
+    })();
+  </script>
+</template>
