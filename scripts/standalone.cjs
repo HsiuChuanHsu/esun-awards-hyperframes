@@ -2,7 +2,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { getAssetKeys, getAsset } = require("node:sea");
 const serverModule = { exports: {} };
-new Function("require", "module", "exports", getAsset("scripts/local-server.cjs").toString())(
+const serverSource = Buffer.from(getAsset("scripts/local-server.cjs")).toString("utf8");
+new Function("require", "module", "exports", serverSource)(
   require, serverModule, serverModule.exports,
 );
 const { startLocalServer, openBrowser } = serverModule.exports;
