@@ -27,6 +27,13 @@ npm run live        # 或 node scripts/serve.mjs
 ```
 瀏覽器會打開 `http://localhost:8080/live.html`，按 `F` 全螢幕後投影。
 
+### Windows 一鍵版（不需要 Node.js 或 npm）
+到 GitHub 專案的 **Releases** 下載 `EsunAwardsHyperFrames.exe`，放在任意資料夾後雙擊。程式會把內含的頁面與素材解壓到 `%LOCALAPPDATA%\EsunAwardsHyperFrames\runtime`，啟動本機播放器並打開預設瀏覽器；關閉黑色啟動視窗即可結束。第一次啟動可能需要幾秒鐘。若 8080 埠已被其他程式占用，獨立版會自動挑選可用埠。
+
+首次執行時，Windows SmartScreen 可能因為檔案尚未建立信譽而顯示提示；此版本沒有程式碼簽章。公司電腦若套用執行政策，請由 IT 管理員核准此執行檔。可在 GitHub Releases 頁查看該版本的 SHA-256 校驗碼。
+
+維護者可在 Windows x64、Node.js 25.5 以上環境執行 `npm run build:windows` 建置；GitHub Actions 會在推送 `v*` 版本標籤時建置並發布執行檔。
+
 | 按鍵 | 動作 |
 |---|---|
 | 空白鍵 / → / PageDown / Enter（簡報筆「下一頁」） | 播下一段 |

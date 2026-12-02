@@ -8,7 +8,8 @@
     "studio": "npx --yes hyperframes@0.9.70 preview",
     "check": "npx --yes hyperframes@0.9.70 check",
     "render": "npx --yes hyperframes@0.9.70 render -o out/ceremony.mp4",
-    "build": "python3 scripts/build.py"
+    "build": "python3 scripts/build.py",
+    "build:windows": "node scripts/build-windows-sea.mjs"
   },
   "devDependencies": {
     "@hyperframes/core": "0.9.70",

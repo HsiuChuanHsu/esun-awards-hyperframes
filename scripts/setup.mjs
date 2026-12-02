@@ -3,7 +3,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import https from "node:https";
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+import { fileURLToPath } from "node:url";
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const vendor = path.join(root, "assets/vendor");
 fs.mkdirSync(vendor, { recursive: true });
 const copies = [
